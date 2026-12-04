@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: autobench
+      POSTGRES_PASSWORD: autobench_dev_password
+      POSTGRES_DB: autobench
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autobench"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  sandbox-builder:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.sandbox
+    image: autobench-sandbox:latest
+    command: ["true"]
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://autobench:autobench_dev_password@postgres:5432/autobench
+      REDIS_URL: redis://redis:6379/0
+      LLM_PROVIDER: ${LLM_PROVIDER:-local_dev}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      EXECUTION_BACKEND: ${EXECUTION_BACKEND:-docker}
+      SANDBOX_DOCKER_IMAGE: autobench-sandbox:latest
+      ALLOW_LOCAL_DEMO_REPO: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - autobench_data:/app/backend/data
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  pgdata:
+  autobench_data:

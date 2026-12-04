@@ -1,0 +1,10 @@
+{
+  "task_code": "AB-C9CF04-01",
+  "title": "Implement Tiered Customer Loyalty Discounts with Stacking Policy",
+  "overall_passed": false,
+  "patch_applied_cleanly": true,
+  "feature_tests_passed": false,
+  "failure_reasons": [
+    "Independent feature tests failed on patched code (exit=1, passed=4, failed=2, errors=0)."
+  ]
+}

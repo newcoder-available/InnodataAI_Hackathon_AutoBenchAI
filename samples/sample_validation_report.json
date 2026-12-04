@@ -1,0 +1,143 @@
+{
+  "validation": {
+    "task_code": "AB-C9CF04-01",
+    "baseline_reproducible": true,
+    "baseline_tests_failed_as_expected": true,
+    "patch_applied_cleanly": true,
+    "feature_tests_passed": true,
+    "regression_tests_passed": true,
+    "static_analysis_passed": true,
+    "mutation_check_passed": true,
+    "is_fully_isolated": false,
+    "sandbox_backend": "local_dev_subprocess",
+    "overall_passed": true,
+    "failure_reasons": [],
+    "static_analysis_findings": [],
+    "evidence": {
+      "patch_apply_message": "Patch applied cleanly.",
+      "phases_executed": [
+        "baseline_existing",
+        "baseline_new_tests",
+        "patched_feature",
+        "patched_regression",
+        "negative_mutation"
+      ],
+      "total_duration_ms": 9404,
+      "feature_tests_summary": {
+        "passed": 6,
+        "failed": 0,
+        "errors": 0
+      },
+      "regression_tests_summary": {
+        "passed": 6,
+        "failed": 0,
+        "errors": 0
+      }
+    }
+  },
+  "quality_score": {
+    "policy_version": "v1.0.0",
+    "requirement_clarity": 100.0,
+    "solvability": 100.0,
+    "testability": 100.0,
+    "test_quality": 100.0,
+    "regression_safety": 100.0,
+    "diversity": 100.0,
+    "reproducibility": 93.0,
+    "overall_score": 98.95,
+    "mandatory_gate_passed": true,
+    "mandatory_override_reasons": [],
+    "dimension_explanations": {
+      "requirement_clarity": "Score 100.0: unambiguous specification with 6 criteria and 3 edge case(s).",
+      "solvability": "Score 100.0: patch_applied=True, feature_tests_passed=True, static_clean=True.",
+      "testability": "Score 100.0: 100.0% acceptance criteria mapped; blinded_from_implementation=True.",
+      "test_quality": "Score 100.0: 6 tests across 6 categories; failed_on_baseline=True, mutation_caught=True.",
+      "regression_safety": "Score 100.0: regression_tests_passed=True, static_analysis_passed=True.",
+      "diversity": "Score 100.0: combined_similarity=0.00 (semantic=0.00, structural=0.00).",
+      "reproducibility": "Score 93.0: baseline_reproducible=True, patch_applied=True, sandbox=local_dev_subprocess (fully_isolated=False)."
+    },
+    "verdict": "APPROVED"
+  },
+  "test_suite_metadata": {
+    "blinded_from_implementation": true,
+    "total_tests": 6,
+    "coverage_report": {
+      "criteria_total": 6,
+      "criteria_mapped": 6,
+      "criteria_coverage_pct": 100.0,
+      "categories_covered": [
+        "boundary",
+        "edge_case",
+        "feature",
+        "negative",
+        "positive",
+        "regression"
+      ]
+    },
+    "test_case_descriptions": [
+      {
+        "test_name": "test_customer_tier_enum_exports_all_four_tiers",
+        "category": "positive",
+        "criterion_codes": [
+          "AC-1"
+        ],
+        "description": "Verify CustomerTier enum values and package export.",
+        "expected_outcome": "All 4 tiers exported"
+      },
+      {
+        "test_name": "test_loyalty_tier_discount_rates_without_coupon",
+        "category": "feature",
+        "criterion_codes": [
+          "AC-2"
+        ],
+        "description": "Verify SILVER 5%, GOLD 10%, PLATINUM 15% math.",
+        "expected_outcome": "Exact discount and tax values"
+      },
+      {
+        "test_name": "test_non_stacking_selects_higher_discount_exclusively",
+        "category": "edge_case",
+        "criterion_codes": [
+          "AC-3"
+        ],
+        "description": "Verify best-single-discount selection when stacking disabled.",
+        "expected_outcome": "Higher discount applied exclusively"
+      },
+      {
+        "test_name": "test_stacking_applies_loyalty_then_coupon_and_clamps_at_subtotal",
+        "category": "boundary",
+        "criterion_codes": [
+          "AC-4"
+        ],
+        "description": "Verify sequential stacking and zero-floor clamping.",
+        "expected_outcome": "Loyalty then coupon applied without negative totals"
+      },
+      {
+        "test_name": "test_invalid_coupon_still_rejected_with_loyalty_tier",
+        "category": "negative",
+        "criterion_codes": [
+          "AC-5"
+        ],
+        "description": "Verify invalid/min-subtotal coupons still raise InvalidCouponError.",
+        "expected_outcome": "InvalidCouponError raised"
+      },
+      {
+        "test_name": "test_standard_default_preserves_baseline_backward_compatibility",
+        "category": "regression",
+        "criterion_codes": [
+          "AC-6"
+        ],
+        "description": "Verify omitted tier defaults to 0% loyalty discount.",
+        "expected_outcome": "Baseline behavior preserved"
+      }
+    ]
+  },
+  "reference_implementation_summary": {
+    "modified_files": [
+      "orderflow/__init__.py",
+      "orderflow/models.py",
+      "orderflow/pricing.py",
+      "orderflow/service.py"
+    ],
+    "explanation": "Added CustomerTier enum and loyalty_discount field in models.py, implemented tier discount & stacking policy in PricingEngine.calculate(), threaded optional customer_tier/allow_coupon_stacking through OrderService.create_order(), and exported CustomerTier while preserving 100% baseline compatibility."
+  }
+}

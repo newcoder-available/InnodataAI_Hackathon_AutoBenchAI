@@ -1,0 +1,17 @@
+# Hardened non-root sandbox image for executing untrusted repository tests
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir pytest==8.3.4 ruff==0.8.4 \
+    && useradd --uid 1000 --create-home --shell /bin/sh sandbox \
+    && mkdir -p /workspace && chown -R sandbox:sandbox /workspace
+
+USER 1000:1000
+WORKDIR /workspace
+
+CMD ["python", "-m", "pytest", "-v"]

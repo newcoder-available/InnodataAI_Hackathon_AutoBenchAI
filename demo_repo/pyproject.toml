@@ -1,0 +1,10 @@
+[project]
+name = "orderflow"
+version = "0.4.0"
+description = "Order, inventory, and pricing engine library"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
