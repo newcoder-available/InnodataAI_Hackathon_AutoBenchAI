@@ -1,0 +1,46 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/test_feature_json_schema.py::test_command_to_schema_is_json_serializable_with_callable_and_choice FAILED [ 25%]
+tests/test_feature_json_schema.py::test_group_to_schema_recursively_serializes_subcommands FAILED [ 50%]
+tests/test_feature_json_schema.py::test_help_json_option_prints_schema_and_exits_zero_eagerly FAILED [ 75%]
+tests/test_feature_json_schema.py::test_help_json_disabled_by_default_and_user_collision_safe FAILED [100%]
+
+=================================== FAILURES ===================================
+_____ test_command_to_schema_is_json_serializable_with_callable_and_choice _____
+tests/test_feature_json_schema.py:17: in test_command_to_schema_is_json_serializable_with_callable_and_choice
+    schema = deploy.to_schema()
+             ^^^^^^^^^^^^^^^^
+E   AttributeError: 'Command' object has no attribute 'to_schema'
+___________ test_group_to_schema_recursively_serializes_subcommands ____________
+tests/test_feature_json_schema.py:50: in test_group_to_schema_recursively_serializes_subcommands
+    schema = root.to_schema()
+             ^^^^^^^^^^^^^^
+E   AttributeError: 'Group' object has no attribute 'to_schema'
+__________ test_help_json_option_prints_schema_and_exits_zero_eagerly __________
+tests/test_feature_json_schema.py:63: in test_help_json_option_prints_schema_and_exits_zero_eagerly
+    @click.command(name="tool", help_json_option=True)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Command.__init__() got an unexpected keyword argument 'help_json_option'
+__________ test_help_json_disabled_by_default_and_user_collision_safe __________
+tests/test_feature_json_schema.py:87: in test_help_json_disabled_by_default_and_user_collision_safe
+    @click.command(help_json_option=True)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Command.__init__() got an unexpected keyword argument 'help_json_option'
+=========================== short test summary info ============================
+FAILED tests/test_feature_json_schema.py::test_command_to_schema_is_json_serializable_with_callable_and_choice
+FAILED tests/test_feature_json_schema.py::test_group_to_schema_recursively_serializes_subcommands
+FAILED tests/test_feature_json_schema.py::test_help_json_option_prints_schema_and_exits_zero_eagerly
+FAILED tests/test_feature_json_schema.py::test_help_json_disabled_by_default_and_user_collision_safe
+============================== 4 failed in 0.25s ===============================
+

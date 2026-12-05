@@ -1,0 +1,12 @@
+{
+  "task_id": "task_002",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "description": "Independent feature tests expected to FAIL on untouched baseline and PASS with reference solution.",
+  "tests": [
+    "tests/test_feature_group_aliases.py::test_command_decorator_and_add_command_aliases_resolve",
+    "tests/test_feature_group_aliases.py::test_list_commands_canonical_only_and_help_groups_aliases",
+    "tests/test_feature_group_aliases.py::test_subgroup_aliases_and_chain_mode",
+    "tests/test_feature_group_aliases.py::test_alias_collision_and_validation_errors",
+    "tests/test_feature_group_aliases.py::test_duplicate_within_same_alias_list_and_hidden_command"
+  ]
+}

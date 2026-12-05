@@ -1,0 +1,134 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57c..2e0f87b5 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -360,6 +360,8 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        envvar_prefix_separator: str | None = None,
++        envvar_case_insensitive: bool | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -478,6 +480,20 @@ class Context:
+         # If there is no envvar prefix yet, but the parent has one and
+         # the command on this level has a name, we can expand the envvar
+         # prefix automatically.
++        if envvar_prefix_separator is None:
++            envvar_prefix_separator = (
++                parent.envvar_prefix_separator if parent is not None else "_"
++            )
++        if not isinstance(envvar_prefix_separator, str) or not envvar_prefix_separator.strip():
++            raise ValueError("envvar_prefix_separator must be a non-empty string.")
++        self.envvar_prefix_separator: str = envvar_prefix_separator
++
++        if envvar_case_insensitive is None:
++            envvar_case_insensitive = (
++                parent.envvar_case_insensitive if parent is not None else False
++            )
++        self.envvar_case_insensitive: bool = bool(envvar_case_insensitive)
++
+         if auto_envvar_prefix is None:
+             if (
+                 parent is not None
+@@ -485,7 +501,8 @@ class Context:
+                 and self.info_name is not None
+             ):
+                 auto_envvar_prefix = (
+-                    f"{parent.auto_envvar_prefix}_{self.info_name.upper()}"
++                    f"{parent.auto_envvar_prefix}{self.envvar_prefix_separator}"
++                    f"{self.info_name.upper()}"
+                 )
+         else:
+             auto_envvar_prefix = auto_envvar_prefix.upper()
+@@ -529,6 +546,38 @@ class Context:
+         )
+         return self._protected_args
+ 
++    def _lookup_envvar(self, name: str) -> str | None:
++        rv = os.environ.get(name)
++        if rv:
++            return rv
++        if self.envvar_case_insensitive:
++            target = name.casefold()
++            for key in sorted(os.environ):
++                if key.casefold() == target:
++                    candidate = os.environ.get(key)
++                    if candidate:
++                        return candidate
++        return None
++
++    def resolve_envvar_names(self, param: Parameter) -> tuple[str, ...]:
++        """Return ordered candidate environment variable names for a parameter."""
++        names: list[str] = []
++        if param.envvar:
++            if isinstance(param.envvar, str):
++                names.append(param.envvar)
++            else:
++                names.extend(str(e) for e in param.envvar)
++        if (
++            isinstance(param, Option)
++            and param.allow_from_autoenv
++            and self.auto_envvar_prefix is not None
++            and param.name
++        ):
++            auto_name = f"{self.auto_envvar_prefix}{self.envvar_prefix_separator}{param.name.upper()}"
++            if auto_name not in names:
++                names.append(auto_name)
++        return tuple(dict.fromkeys(names))
++
+     def to_info_dict(self) -> dict[str, t.Any]:
+         """Gather information that could be useful for a tool generating
+         user-facing documentation. This traverses the entire CLI
+@@ -548,6 +597,14 @@ class Context:
+             "allow_interspersed_args": self.allow_interspersed_args,
+             "ignore_unknown_options": self.ignore_unknown_options,
+             "auto_envvar_prefix": self.auto_envvar_prefix,
++            **(
++                {
++                    "envvar_prefix_separator": self.envvar_prefix_separator,
++                    "envvar_case_insensitive": self.envvar_case_insensitive,
++                }
++                if (self.envvar_prefix_separator != "_" or self.envvar_case_insensitive)
++                else {}
++            ),
+         }
+ 
+     def __enter__(self) -> Self:
+@@ -2728,13 +2785,13 @@ class Parameter(ABC):
+             return None
+ 
+         if isinstance(self.envvar, str):
+-            rv = os.environ.get(self.envvar)
++            rv = ctx._lookup_envvar(self.envvar)
+ 
+             if rv:
+                 return rv
+         else:
+             for envvar in self.envvar:
+-                rv = os.environ.get(envvar)
++                rv = ctx._lookup_envvar(envvar)
+ 
+                 # Return the first non-empty value of the list of environment variables.
+                 if rv:
+@@ -3431,7 +3488,7 @@ class Option(Parameter):
+                 and ctx.auto_envvar_prefix is not None
+                 and self.name
+             ):
+-                envvar = f"{ctx.auto_envvar_prefix}_{self.name.upper()}"
++                envvar = f"{ctx.auto_envvar_prefix}{ctx.envvar_prefix_separator}{self.name.upper()}"
+ 
+             if envvar:
+                 if isinstance(envvar, str):
+@@ -3568,8 +3625,8 @@ class Option(Parameter):
+             return rv
+ 
+         if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:
+-            envvar = f"{ctx.auto_envvar_prefix}_{self.name.upper()}"
+-            rv = os.environ.get(envvar)
++            envvar = f"{ctx.auto_envvar_prefix}{ctx.envvar_prefix_separator}{self.name.upper()}"
++            rv = ctx._lookup_envvar(envvar)
+ 
+             if rv:
+                 return rv

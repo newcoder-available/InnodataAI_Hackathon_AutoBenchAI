@@ -116,7 +116,7 @@ class GeminiProvider(BaseLLMProvider):
                 error_category="LLM_AUTH_ERROR",
             )
         self.api_key = api_key
-        self.model = model or "gemini-2.5-flash"
+        self.model = model or "gemini-3.5-flash-lite"
         self.timeout = timeout
 
     def complete_json(self, system_prompt: str, user_prompt: str, temperature: float = 0.2) -> Dict[str, Any]:
@@ -207,9 +207,9 @@ def build_llm_provider(settings: Optional[Settings] = None) -> BaseLLMProvider:
             base_url=cfg.llm_base_url,
             timeout=cfg.llm_timeout_seconds,
         )
-    if cfg.llm_provider == "gemini" and cfg.gemini_api_key:
+    if cfg.llm_provider == "gemini" and cfg.effective_gemini_api_key:
         return GeminiProvider(
-            api_key=cfg.gemini_api_key,
+            api_key=cfg.effective_gemini_api_key,
             model=cfg.llm_model,
             timeout=cfg.llm_timeout_seconds,
         )

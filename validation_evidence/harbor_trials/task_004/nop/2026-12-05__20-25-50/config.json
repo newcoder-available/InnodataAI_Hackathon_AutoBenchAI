@@ -1,0 +1,17 @@
+{
+    "jobs_dir": "C:\\Users\\Prashant Arya\\InnoData\\InnodataAI_Hackathon_AutoBenchAI\\validation_evidence\\harbor_trials\\task_004\\nop",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "C:\\Users\\Prashant Arya\\InnoData\\InnodataAI_Hackathon_AutoBenchAI\\harbor_tasks\\task_004"
+        }
+    ]
+}

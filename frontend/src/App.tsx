@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
+  Award,
   BarChart3,
+  Container,
   Cpu,
   FileCode2,
   FolderGit2,
@@ -27,9 +29,11 @@ import { ConfigView } from './views/ConfigView';
 import { DashboardView } from './views/DashboardView';
 import { RepositoriesView } from './views/RepositoriesView';
 import { TasksView } from './views/TasksView';
+import { Track1FactoryView, type Track1Screen } from './views/Track1FactoryView';
 import { WorkspaceView } from './views/WorkspaceView';
 
 type TabId =
+  | Track1Screen
   | 'dashboard'
   | 'onboarding'
   | 'analysis'
@@ -48,21 +52,27 @@ const NAV_ITEMS: Array<{
   icon: React.ComponentType<{ className?: string }>;
   section: string;
 }> = [
-  { id: 'dashboard', label: 'Dashboard Overview', icon: LayoutDashboard, section: 'Core' },
-  { id: 'onboarding', label: 'Repository Onboarding', icon: FolderGit2, section: 'Repositories' },
-  { id: 'analysis', label: 'Repository Analysis', icon: Microscope, section: 'Repositories' },
-  { id: 'workspace', label: 'Task Factory Workspace', icon: Cpu, section: 'Factory' },
-  { id: 'monitor', label: 'Agent Execution Monitor', icon: Activity, section: 'Factory' },
-  { id: 'tasks', label: 'Generated Task Explorer', icon: ListChecks, section: 'Evaluation' },
-  { id: 'patch_viewer', label: 'Code & Patch Viewer', icon: GitCompare, section: 'Evaluation' },
-  { id: 'test_console', label: 'Test Execution Console', icon: Terminal, section: 'Evaluation' },
-  { id: 'validation_reports', label: 'Validation Reports', icon: ShieldCheck, section: 'Evaluation' },
+  { id: 't1_repo_config', label: '1. Repo Config & Baseline', icon: FolderGit2, section: 'Track 1 Harbor Factory' },
+  { id: 't1_repo_intel', label: '2. Repo Intelligence', icon: Microscope, section: 'Track 1 Harbor Factory' },
+  { id: 't1_task_gen', label: '3. 5-Task Generation', icon: Cpu, section: 'Track 1 Harbor Factory' },
+  { id: 't1_ref_impl', label: '4. Ref Impl & Tests', icon: GitCompare, section: 'Track 1 Harbor Factory' },
+  { id: 't1_harbor_val', label: '5. Harbor Validation', icon: Container, section: 'Track 1 Harbor Factory' },
+  { id: 't1_submission', label: '6. Final Submission', icon: Award, section: 'Track 1 Harbor Factory' },
+  { id: 'dashboard', label: 'Dashboard Overview', icon: LayoutDashboard, section: 'Platform Explorer' },
+  { id: 'onboarding', label: 'Custom Repo Onboarding', icon: FolderGit2, section: 'Platform Explorer' },
+  { id: 'analysis', label: 'Custom Repo Analysis', icon: Microscope, section: 'Platform Explorer' },
+  { id: 'workspace', label: 'Custom Task Workspace', icon: Cpu, section: 'Platform Explorer' },
+  { id: 'monitor', label: 'Agent Execution Monitor', icon: Activity, section: 'Platform Explorer' },
+  { id: 'tasks', label: 'Generated Task Explorer', icon: ListChecks, section: 'Platform Explorer' },
+  { id: 'patch_viewer', label: 'Code & Patch Viewer', icon: GitCompare, section: 'Platform Explorer' },
+  { id: 'test_console', label: 'Test Execution Console', icon: Terminal, section: 'Platform Explorer' },
+  { id: 'validation_reports', label: 'Validation Reports', icon: ShieldCheck, section: 'Platform Explorer' },
   { id: 'analytics', label: 'Evaluation Analytics', icon: BarChart3, section: 'Insights' },
   { id: 'config', label: 'System Configuration', icon: Settings, section: 'Insights' },
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<TabId>('dashboard');
+  const [activeTab, setActiveTab] = useState<TabId>('t1_repo_config');
   const [repos, setRepos] = useState<RepositoryItem[]>([]);
   const [tasks, setTasks] = useState<TaskSummary[]>([]);
   const [workflows, setWorkflows] = useState<WorkflowItem[]>([]);
@@ -227,6 +237,18 @@ export default function App() {
             <div className="mb-5 p-3.5 rounded-lg bg-rose-950/40 border border-rose-500/40 text-rose-300 text-xs font-mono">
               {globalError}
             </div>
+          )}
+
+          {(activeTab === 't1_repo_config' ||
+            activeTab === 't1_repo_intel' ||
+            activeTab === 't1_task_gen' ||
+            activeTab === 't1_ref_impl' ||
+            activeTab === 't1_harbor_val' ||
+            activeTab === 't1_submission') && (
+            <Track1FactoryView
+              screen={activeTab}
+              onNavigateScreen={(s) => setActiveTab(s)}
+            />
           )}
 
           {activeTab === 'dashboard' && (

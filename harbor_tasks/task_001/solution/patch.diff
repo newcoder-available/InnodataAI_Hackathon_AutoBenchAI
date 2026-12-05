@@ -1,0 +1,122 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57c..98aa8663 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1364,6 +1364,41 @@ class Command:
+             self.parse_args(ctx, args)
+         return ctx
+ 
++    def _validate_mutually_exclusive_options(self, ctx: Context) -> None:
++        explicit_sources = {ParameterSource.COMMANDLINE, ParameterSource.ENVIRONMENT}
++        params_by_name: dict[str, Option] = {
++            p.name: p
++            for p in self.get_params(ctx)
++            if isinstance(p, Option) and p.name is not None
++        }
++        alias_to_name: dict[str, str] = {}
++        for pname, popt in params_by_name.items():
++            alias_to_name[pname] = pname
++            for flag in (*popt.opts, *popt.secondary_opts):
++                norm_flag = flag.lstrip('-').replace('-', '_').strip()
++                if norm_flag:
++                    alias_to_name[norm_flag] = pname
++        provided = {
++            name
++            for name in params_by_name
++            if ctx.get_parameter_source(name) in explicit_sources
++        }
++        for name, opt in params_by_name.items():
++            if name not in provided or not opt.mutually_exclusive_with:
++                continue
++            for raw_conflict in opt.mutually_exclusive_with:
++                conflict_name = alias_to_name.get(raw_conflict, raw_conflict)
++                if conflict_name != name and conflict_name in provided and conflict_name in params_by_name:
++                    conflict_opt = params_by_name[conflict_name]
++                    opt_label = opt.opts[0] if opt.opts else name
++                    conflict_label = conflict_opt.opts[0] if conflict_opt.opts else conflict_name
++                    raise UsageError(
++                        _(
++                            "Illegal usage: {opt} is mutually exclusive with {other}."
++                        ).format(opt=opt_label, other=conflict_label),
++                        ctx,
++                    )
++
+     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+         if not args and self.no_args_is_help and not ctx.resilient_parsing:
+             raise NoArgsIsHelpError(ctx)
+@@ -1384,6 +1419,9 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            self._validate_mutually_exclusive_options(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -2999,6 +3037,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        mutually_exclusive_with: cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3053,6 +3092,13 @@ class Option(Parameter):
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        normalized_excl: list[str] = []
++        if mutually_exclusive_with:
++            for raw_name in mutually_exclusive_with:
++                norm = str(raw_name).lstrip('-').replace('-', '_').strip()
++                if norm and norm != self.name and norm not in normalized_excl:
++                    normalized_excl.append(norm)
++        self.mutually_exclusive_with: tuple[str, ...] = tuple(normalized_excl)
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+@@ -3217,6 +3263,8 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.mutually_exclusive_with:
++            info_dict["mutually_exclusive_with"] = self.mutually_exclusive_with
+         return info_dict
+ 
+     def get_default(
+@@ -3413,6 +3461,8 @@ class Option(Parameter):
+             extra_items.append(extra["range"])
+         if "required" in extra:
+             extra_items.append(_(extra["required"]))
++        if "mutually_exclusive" in extra:
++            extra_items.append(extra["mutually_exclusive"])
+ 
+         if extra_items:
+             extra_str = "; ".join(extra_items)
+@@ -3501,6 +3551,16 @@ class Option(Parameter):
+         if self.required:
+             extra["required"] = "required"
+ 
++        if self.mutually_exclusive_with:
++            param_map = {p.name: p for p in ctx.command.get_params(ctx) if p.name}
++            labels = [
++                (param_map[n].opts[0] if n in param_map and param_map[n].opts else f"--{n.replace('_', '-')}")
++                for n in self.mutually_exclusive_with
++            ]
++            extra["mutually_exclusive"] = _("mutually exclusive with: {names}").format(
++                names=", ".join(labels)
++            )
++
+         return extra
+ 
+     def prompt_for_value(self, ctx: Context) -> t.Any:
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a96..ecc7430f 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1435,3 +1435,4 @@ class OptionHelpExtra(t.TypedDict, total=False):
+     default: str
+     range: str
+     required: str
++    mutually_exclusive: str

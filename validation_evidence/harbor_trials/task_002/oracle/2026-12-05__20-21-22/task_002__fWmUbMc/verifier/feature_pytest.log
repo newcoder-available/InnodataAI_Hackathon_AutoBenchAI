@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/test_feature_group_aliases.py::test_command_decorator_and_add_command_aliases_resolve PASSED [ 20%]
+tests/test_feature_group_aliases.py::test_list_commands_canonical_only_and_help_groups_aliases PASSED [ 40%]
+tests/test_feature_group_aliases.py::test_subgroup_aliases_and_chain_mode PASSED [ 60%]
+tests/test_feature_group_aliases.py::test_alias_collision_and_validation_errors PASSED [ 80%]
+tests/test_feature_group_aliases.py::test_duplicate_within_same_alias_list_and_hidden_command PASSED [100%]
+
+============================== 5 passed in 0.13s ===============================
+

@@ -1,0 +1,182 @@
+{
+  "repo_key": "pallets/click",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "evaluated_count": 7,
+  "accepted_count": 5,
+  "rejected_count": 2,
+  "accepted_opportunities": [
+    {
+      "slug": "mutually_exclusive_options",
+      "title": "Declarative Mutually Exclusive CLI Options",
+      "feature_category": "option_validation_rules",
+      "complexity": "medium",
+      "summary": "Allow click.Option to declare mutually_exclusive_with option names so conflicting CLI/env flags raise a structured UsageError automatically.",
+      "affected_api": "click.Option / Command.parse_args",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "upstream_check_symbols": [
+        "mutually_exclusive_with"
+      ],
+      "novelty_score": 94.0,
+      "user_value_score": 96.0,
+      "feasibility_score": 92.0,
+      "overall_rank_score": 94.3,
+      "accepted": true,
+      "rejection_reason": null,
+      "upstream_hits": {
+        "mutually_exclusive_with": []
+      }
+    },
+    {
+      "slug": "group_command_aliases",
+      "title": "First-Class Command Aliases on click.Group",
+      "feature_category": "cli_routing_and_help",
+      "complexity": "high",
+      "summary": "Support registering command aliases on Group.add_command() and @group.command(aliases=...) with collision detection, transparent command resolution, and grouped help rendering.",
+      "affected_api": "click.Group.add_command / Group.get_command / Group.format_commands",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "upstream_check_symbols": [
+        "command_aliases",
+        "get_command_aliases"
+      ],
+      "novelty_score": 95.0,
+      "user_value_score": 95.0,
+      "feasibility_score": 90.0,
+      "overall_rank_score": 93.75,
+      "accepted": true,
+      "rejection_reason": null,
+      "upstream_hits": {
+        "command_aliases": [],
+        "get_command_aliases": []
+      }
+    },
+    {
+      "slug": "duration_param_type",
+      "title": "Human-Readable Duration Parameter Type with Bounds",
+      "feature_category": "parsing_and_types",
+      "complexity": "medium",
+      "summary": "Introduce built-in click.Duration / click.DURATION ParamType parsing strings like '500ms', '30s', '2h30m', '1d' into float seconds or timedelta with optional min/max validation.",
+      "affected_api": "click.types.Duration / click.DURATION",
+      "target_files": [
+        "src/click/types.py",
+        "src/click/__init__.py"
+      ],
+      "upstream_check_symbols": [
+        "Duration",
+        "DURATION"
+      ],
+      "novelty_score": 92.0,
+      "user_value_score": 93.0,
+      "feasibility_score": 95.0,
+      "overall_rank_score": 93.15,
+      "accepted": true,
+      "rejection_reason": null,
+      "upstream_hits": {
+        "Duration": [],
+        "DURATION": []
+      }
+    },
+    {
+      "slug": "command_json_schema_export",
+      "title": "Structured JSON CLI Schema Introspection & --help-json Flag",
+      "feature_category": "serialization_and_introspection",
+      "complexity": "high",
+      "summary": "Add Command.to_schema() / Group.to_schema() returning deterministic JSON-serializable CLI metadata plus opt-in help_json_option=True exposing --help-json.",
+      "affected_api": "click.Command.to_schema / Group.to_schema / help_json_option",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "upstream_check_symbols": [
+        "to_schema",
+        "help_json_option"
+      ],
+      "novelty_score": 93.0,
+      "user_value_score": 91.0,
+      "feasibility_score": 91.0,
+      "overall_rank_score": 91.7,
+      "accepted": true,
+      "rejection_reason": null,
+      "upstream_hits": {
+        "to_schema": [],
+        "help_json_option": []
+      }
+    },
+    {
+      "slug": "context_envvar_resolution",
+      "title": "Configurable Envvar Prefix Separators & Case-Insensitive Lookup",
+      "feature_category": "configuration_resolution",
+      "complexity": "medium",
+      "summary": "Add envvar_prefix_separator and envvar_case_insensitive on Context plus Context.resolve_envvar_names(param) for hierarchical enterprise configuration.",
+      "affected_api": "click.Context / Option.resolve_envvar_value",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "upstream_check_symbols": [
+        "envvar_prefix_separator",
+        "envvar_case_insensitive",
+        "resolve_envvar_names"
+      ],
+      "novelty_score": 91.0,
+      "user_value_score": 90.0,
+      "feasibility_score": 93.0,
+      "overall_rank_score": 91.1,
+      "accepted": true,
+      "rejection_reason": null,
+      "upstream_hits": {
+        "envvar_prefix_separator": [],
+        "envvar_case_insensitive": [],
+        "resolve_envvar_names": []
+      }
+    }
+  ],
+  "rejected_opportunities": [
+    {
+      "slug": "rejected_bugfix_example",
+      "title": "Fix bug in help formatting line wrapping",
+      "feature_category": "bug_fix",
+      "complexity": "low",
+      "summary": "Bug fix for edge case in text wrapper.",
+      "affected_api": "click.formatting.HelpFormatter",
+      "target_files": [
+        "src/click/formatting.py"
+      ],
+      "upstream_check_symbols": [],
+      "novelty_score": 20.0,
+      "user_value_score": 40.0,
+      "feasibility_score": 80.0,
+      "overall_rank_score": 43.0,
+      "accepted": false,
+      "rejection_reason": "Rejected: bug-fix tasks are prohibited by Track 1 rules.",
+      "upstream_hits": {}
+    },
+    {
+      "slug": "rejected_upstream_existing_example",
+      "title": "Add Command.to_info_dict introspection dictionary",
+      "feature_category": "serialization_and_introspection",
+      "complexity": "low",
+      "summary": "Return dictionary describing command metadata via to_info_dict.",
+      "affected_api": "click.Command.to_info_dict",
+      "target_files": [
+        "src/click/core.py"
+      ],
+      "upstream_check_symbols": [
+        "to_info_dict"
+      ],
+      "novelty_score": 10.0,
+      "user_value_score": 50.0,
+      "feasibility_score": 90.0,
+      "overall_rank_score": 46.0,
+      "accepted": false,
+      "rejection_reason": "Rejected: feature symbol(s) already exist upstream at base_commit cf19179e8e2f: {'to_info_dict': ['src/click/core.py', 'src/click/types.py']}",
+      "upstream_hits": {
+        "to_info_dict": [
+          "src/click/core.py",
+          "src/click/types.py"
+        ]
+      }
+    }
+  ]
+}

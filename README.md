@@ -1,186 +1,148 @@
-# AutoBench AI — Enterprise Autonomous Coding Task Factory
+# AutoBench AI — Track 1 Coding Task Factory (Harbor 0.25.x + Docker)
 
-**Innodata Frontier AI Hackathon — Track 1**
+**Innodata AI Hackathon — Track 1: Automated Coding Task Factory**
 
-AutoBench AI is a modular, enterprise-grade multi-agent engineering platform that transforms existing Git repositories into **realistic, diverse, independently tested, deterministically validated, and reproducible software engineering evaluation tasks**.
-
-> **Core Invariant:** Repository Intelligence + Autonomous Task Generation + Independent Blinded Testing + Deterministic Validation + Reproducible Evaluation.  
-> No agent is ever permitted to self-certify its own output.
+AutoBench AI is a reproducible, multi-agent Coding Task Factory that transforms an officially approved open-source starter repository into **five substantively different, independently testable, Harbor 0.25.x-compliant feature-development task packages**, verified inside isolated Docker containers using both Harbor `nop` and `oracle` agents plus Docker mutation testing.
 
 ---
 
-## Architecture Overview
+## Verified Track 1 Submission Summary (`pallets/click` @ `8.5.1`)
 
-```
-React + TypeScript + Tailwind Dashboard (11 Enterprise Modules)
-                         │ REST JSON (/api/v1, X-Team-ID, Idempotency-Key)
-                         ▼
-FastAPI Modular Monolith (13 SQLAlchemy Entities · PostgreSQL / SQLite · Alembic)
-                         │
-                         ▼
-WorkflowOrchestrator (10-Step Pipeline · Retries · Correlation IDs · Audit Trail)
-  ├── Agent 1: RepositoryIntelligenceAgent  (AST map, deps, tests, README-vs-code check)
-  ├── Agent 2: CodingTaskGenerationAgent    (Multi-complexity, multi-category specs)
-  ├── Agent 6: TaskDiversityQualityAgent    (TF-IDF cosine + structural overlap + ambiguity)
-  ├── Agent 3: ReferenceImplementationAgent (Isolated clone -> unified Git diff patch)
-  ├── Agent 4: TestGenerationAgent          (STRICTLY BLINDED from reference patch)
-  ├── Agent 5: IndependentValidationAgent   (5-phase deterministic sandbox + mutation check)
-  ├── TaskQualityScoringEngine              (7 configurable dimensions + mandatory hard gates)
-  └── Agent 7: TaskPackagingAgent           (Reproducible 9-artifact ZIP + SHA-256)
-                         │
-                         ▼
-Hardened Sandbox Execution (Docker: --network=none, CPU/RAM/PID limits, non-root)
-```
+- **Approved Target Repository:** `pallets/click` (`https://github.com/pallets/click.git`, Python, `pytest`, BSD-3-Clause)
+- **Full 40-Character Base Commit:** `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`
+- **Baseline Integrity (Docker):** **2,434 passed, 0 failed**, clean working tree verified
+- **Harbor Version:** `0.25.0` (`TaskConfig` `schema_version = "1.4"`)
+- **Feature Discovery Gate:** 5 novel features accepted; 2 invalid proposals (bug-fix + upstream-existing `to_info_dict`) rejected deterministically
+- **Substantive Diversity Gate:** 5 unique feature categories, 5 unique API surfaces, max pairwise similarity `0.1587`
 
-See full architectural specifications in:
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)
-- [docs/SECURITY.md](docs/SECURITY.md)
-- [docs/DEMO_WALKTHROUGH.md](docs/DEMO_WALKTHROUGH.md)
-- [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md)
+| Task ID | Feature | Category | Harbor `nop` | Harbor `oracle` | Docker Mutation | Status |
+|---|---|---|---:|---:|---|---|
+| `task_001` | Declarative Mutually Exclusive CLI Options | `option_validation_rules` | `0.0` | `1.0` | Caught (`True`) | **PASS** |
+| `task_002` | First-Class Command Aliases on `click.Group` | `cli_routing_and_help` | `0.0` | `1.0` | Caught (`True`) | **PASS** |
+| `task_003` | Human-Readable `click.Duration` / `DURATION` Type | `parsing_and_types` | `0.0` | `1.0` | Caught (`True`) | **PASS** |
+| `task_004` | Structured JSON CLI Schema (`to_schema` & `--help-json`) | `serialization_and_introspection` | `0.0` | `1.0` | Caught (`True`) | **PASS** |
+| `task_005` | Envvar Prefix Separators & Case-Insensitive Lookup | `configuration_resolution` | `0.0` | `1.0` | Caught (`True`) | **PASS** |
 
 ---
 
-## Project Structure
+## Submission Deliverables Map
 
-```
-.
-├── backend/
-│   ├── app/
-│   │   ├── agents/          # All 7 specialised agents + BaseAgent (retries/timeouts/audit)
-│   │   ├── api/v1/          # Versioned REST endpoints (/api/v1/*)
-│   │   ├── core/            # Env config, JSON structured logging, security guards, errors
-│   │   ├── db/              # 13 SQLAlchemy 2.0 entities + session management
-│   │   ├── llm/             # Provider-independent LLM abstraction (OpenAI/Gemini/Anthropic/local_dev)
-│   │   ├── orchestration/   # 10-step WorkflowOrchestrator with task-level retry & recovery
-│   │   ├── prompts/         # Versioned prompt registry (v1.0.0)
-│   │   ├── schemas/         # Strict Pydantic v2 agent & API contracts
-│   │   └── services/        # GitService, DockerSandboxExecutor, TaskQualityScoringEngine
-│   ├── alembic/             # Database migrations
-│   ├── tests/               # 9-category automated platform test suite
-│   ├── pyproject.toml
-│   └── requirements.txt
-├── frontend/                # React + TypeScript + Vite + Tailwind + Recharts (11 modules)
-├── demo_repo/               # Deterministic Python OrderFlow repository with baseline tests
-├── docker/                  # Dockerfile.sandbox, Dockerfile.backend, Dockerfile.frontend, nginx.conf
-├── scripts/                 # End-to-end CLI demo & sample artifact generator
-├── samples/                 # Real generated ZIP packages, validation reports & negative proofs
-├── docs/                    # Architecture, Security, Plan, Progress, Demo Walkthrough
-├── docker-compose.yml
-└── .env.example
-```
+| Deliverable | Location |
+|---|---|
+| **Baseline Codebase Assessment** | [BASELINE_ASSESSMENT.md](BASELINE_ASSESSMENT.md) |
+| **Technical Explanation & Model/Tool Declarations** | [docs/TECHNICAL_REPORT.md](docs/TECHNICAL_REPORT.md) |
+| **Five Harbor 0.25.x Task Packages** | `harbor_tasks/task_001/` … `harbor_tasks/task_005/` |
+| **5-Task Comparison & Validation Report** | [validation_evidence/comparison_report.md](validation_evidence/comparison_report.md) |
+| **Complete Traceable Run Record** | [validation_evidence/run_record.json](validation_evidence/run_record.json) |
+| **Baseline, NOP & Oracle Logs** | `validation_evidence/baseline/`, `validation_evidence/harbor_trials/` |
+| **Walkthrough Demo Guide** | [docs/DEMO_WALKTHROUGH.md](docs/DEMO_WALKTHROUGH.md) |
+| **Architecture & Security Docs** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SECURITY.md](docs/SECURITY.md) |
 
 ---
 
-## Quick Start
+## Approved Target Repositories Supported
 
-### 1. Environment Configuration
+The factory supports selecting exactly one of the three official Track 1 starter repositories per run (`backend/app/track1/approved_repos.py`):
+
+1. **`pallets/click`** — Python / `pytest` / `pip install -e .` *(default validated target)*
+2. **`colinhacks/zod`** — TypeScript / `vitest` / `pnpm install && pnpm build`
+3. **`open-source-parsers/jsoncpp`** — C++ / CMake & `ctest`
+
+Non-approved repositories are rejected by the Track 1 registry.
+
+---
+
+## Setup & Reproduction Guide
+
+### Prerequisites
+- Python 3.12+ (with `uv` or `venv`)
+- Docker Desktop / Docker Engine running
+- Git installed on PATH
+- Node.js 20+ (for the React + TypeScript dashboard)
+
+### 1. Install Backend & Harbor 0.25.x
 ```bash
 cp .env.example .env
-```
-Configure optional external LLM credentials in `.env`:
-- `LLM_PROVIDER=openai` + `OPENAI_API_KEY=...`
-- `LLM_PROVIDER=gemini` + `GEMINI_API_KEY=...`
-- `LLM_PROVIDER=anthropic` + `ANTHROPIC_API_KEY=...`
-- `LLM_PROVIDER=local_dev` (default when no API key is set — runs real AST analysis, real patch generation, real blinded test generation, and real `pytest` execution, transparently labeled `generation_mode: "local_dev"`).
-
-### 2. Local Development Run
-
-#### Backend
-```bash
 cd backend
-# Using uv (recommended):
 uv sync --all-extras
-# Or using venv + pip:
+# Or with pip inside a virtual environment:
 # python -m venv .venv && .venv/bin/pip install -r requirements.txt
-
-# Start FastAPI server (use .\.venv\Scripts\python.exe on Windows)
-.venv/bin/python -m uvicorn app.main:app --reload --port 8000
 ```
-API docs: `http://127.0.0.1:8000/docs` | Health: `http://127.0.0.1:8000/health`
-
-#### Frontend
+Verify Harbor 0.25.x:
 ```bash
+.venv/Scripts/python.exe -c "import importlib.metadata; print(importlib.metadata.version('harbor'))"
+# Output: 0.25.0
+```
+
+### 2. Run the Complete Track 1 Factory End-to-End (CLI)
+```bash
+# Runs Baseline Docker Validation -> Repo Intel -> Feature Discovery -> 5-Task Generation
+# -> Isolated Ref Patches -> Blinded Independent Tests -> Harbor 0.25.x Packaging
+# -> Live Harbor NOP & Oracle Docker Trials -> Docker Mutation Testing -> Comparison Report
+./backend/.venv/Scripts/python.exe ./scripts/run_track1_factory.py --repo pallets/click --base-ref cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+
+# Resume/rerun only failed stages without altering base_commit:
+./backend/.venv/Scripts/python.exe ./scripts/run_track1_factory.py --resume
+```
+
+### 3. Validate Any Generated Harbor Package Manually
+```bash
+harbor run -p harbor_tasks/task_001 -a nop -k 1 -o validation_evidence/manual_nop --no-delete -y
+harbor run -p harbor_tasks/task_001 -a oracle -k 1 -o validation_evidence/manual_oracle --no-delete -y
+```
+
+### 4. Launch the 6-Screen Track 1 Dashboard & API
+```bash
+# Terminal 1 — FastAPI Backend (OpenAPI docs at http://127.0.0.1:8001/docs)
+cd backend
+./.venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+
+# Terminal 2 — React + TypeScript Dashboard (http://127.0.0.1:5173)
 cd frontend
 npm install
-npm run dev
-```
-Dashboard: `http://localhost:5173`
-
-### 3. Production / Isolated Docker Compose Stack
-```bash
-docker compose up --build
-```
-Starts PostgreSQL 16, Redis 7, builds `autobench-sandbox:latest` (non-root Python 3.12 + pytest), FastAPI backend (`:8000`), and Nginx/React frontend (`:5173`).
-
----
-
-## Running Automated Tests & Demo Factory
-
-### Run the Demo Repository Baseline Suite
-```bash
-cd demo_repo
-../backend/.venv/Scripts/python.exe -m pytest -v
+npm run dev:local    # or `npm run dev` on Linux/macOS/unrestricted Windows
 ```
 
-### Run the Complete Platform Test Suite (All 9 Categories)
+### 5. Run Automated Platform Tests
 ```bash
 cd backend
-.venv/Scripts/python.exe -m pytest -v
-```
-Covers unit tests, security guards (URL/SSRF/zip-slip/git-ref/multi-team), Git snapshots, agent contracts (including Agent 4 blinding & Agent 1 README discrepancy), diversity/duplicate rejection, 7-dimension mandatory gate overrides, hardened Docker CLI security flags, positive + intentionally broken negative validation, ZIP archive upload, task-level retry, and end-to-end API workflow.
-
-### Run the End-to-End Demo Factory CLI & Export Sample Packages
-```bash
-./backend/.venv/Scripts/python.exe ./scripts/run_demo_factory.py
+./.venv/Scripts/python.exe -m pytest -v
 ```
 
 ---
 
-## Reproducible Task Package Format (Agent 7)
+## Harbor 0.25.x Task Package Structure
 
-Every `APPROVED` task exports a downloadable `.zip` package usable by any external coding agent without access to AutoBench AI:
+Every package in `harbor_tasks/task_001` … `harbor_tasks/task_005` contains:
 
-```
-<TASK_CODE>_<repo>.zip
-├── task.json                   # Complete structured task specification
-├── README.md                   # Baseline SHA, setup & evaluation instructions
-├── requirements.md             # Problem statement, requirements, constraints, edge cases
-├── acceptance_criteria.json    # Acceptance criteria + requirement-to-test traceability map
-├── reference_solution.patch    # Verified unified Git diff against exact baseline commit
-├── tests/                      # Blinded independent pytest suite
-├── validation_report.json      # 7-gate deterministic validation + 7-dimension quality score
-├── execution_logs/             # Raw pytest stdout/stderr logs for every validation phase
-└── metadata.json               # Baseline SHA, environment, dependencies, commands, provenance
+```text
+task_001/
+├── instruction.md              # Implementation-independent feature specification (visible to evaluated agent)
+├── solution/
+│   ├── patch.diff              # Clean unified Git diff verified with `git apply --check`
+│   └── solve.sh                # Oracle script applying patch.diff against /app
+├── tests/
+│   ├── test_feature_*.py       # Blinded independent feature, edge-case & negative pytest suite
+│   ├── fail_to_pass.json       # Exact new feature pytest nodeids (FAIL on baseline, PASS on oracle)
+│   ├── pass_to_pass.json       # Existing upstream regression pytest suites (PASS on both)
+│   └── test.sh                 # Harbor verifier script computing reward & writing /logs/verifier/reward.txt
+├── environment/
+│   └── Dockerfile              # Reproducible Docker image pinned to exact 40-char base_commit
+└── task.toml                   # Harbor 0.25.0 TaskConfig-validated metadata including base_commit
 ```
 
 ---
 
-## REST API Summary (`/api/v1`)
+## Track 1 REST API Endpoints (`/api/v1/track1/*`)
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| `POST` | `/api/v1/repositories` | Onboard GitHub HTTPS URL or `demo://orderflow` |
-| `POST` | `/api/v1/repositories/upload` | Upload `.zip` repository archive safely |
-| `GET` | `/api/v1/repositories` | Paginated repository list (scoped by `X-Team-ID`) |
-| `GET` | `/api/v1/repositories/{id}` | Repository metadata, latest snapshot & AST intelligence |
-| `POST` | `/api/v1/repositories/{id}/analyze` | Re-run Agent 1 Repository Intelligence |
-| `POST` | `/api/v1/tasks/generate` | Launch 10-step task factory workflow (`Idempotency-Key` supported) |
-| `GET` | `/api/v1/tasks` | Search & filter generated tasks (complexity, status, repo) |
-| `GET` | `/api/v1/tasks/{id}` | Full task spec, patch diff, blinded tests, logs, report, score |
-| `POST` | `/api/v1/tasks/{id}/validate` | Run deterministic validation (supports `override_patch` for negative proofs) |
-| `POST` | `/api/v1/tasks/{id}/retry` | Retry individual task without restarting workflow |
-| `GET` | `/api/v1/tasks/{id}/report` | Full explainable validation & quality score report |
-| `GET` | `/api/v1/tasks/{id}/download` | Download approved reproducible `.zip` challenge package |
-| `GET` | `/api/v1/workflows` & `/{id}` | Workflow status & per-agent execution telemetry |
-| `GET` | `/api/v1/workflows/{id}/events` | Chronological audit events with correlation ID |
-| `GET` | `/api/v1/analytics/overview` | Live database-computed KPIs, distributions, agent metrics |
-| `GET/PUT` | `/api/v1/config` & `/scoring-policy` | Runtime posture, security disclosures & editable scoring thresholds |
+| `GET` | `/api/v1/track1/repositories` | List the 3 official approved repositories & Harbor version |
+| `GET` | `/api/v1/track1/commits?repo_key=...` | Discover stable release tags & 40-char commit SHAs |
+| `POST` | `/api/v1/track1/baseline/validate` | Run Docker baseline integrity check on clean commit |
+| `POST` | `/api/v1/track1/runs` | Execute full 5-task Track 1 Harbor Factory pipeline |
+| `GET` | `/api/v1/track1/runs/latest` | Retrieve latest `run_record.json` & 5-task comparison report |
+| `POST` | `/api/v1/track1/tasks/{task_id}/validate` | Re-run live Harbor `nop` & `oracle` Docker trials on a task |
+| `GET` | `/api/v1/track1/tasks/{task_id}/files` | Inspect all files inside a Harbor 0.25.x package |
 
----
-
-## Troubleshooting & Known Limitations
-
-- **Docker Daemon Offline Locally**: When `EXECUTION_BACKEND=docker` is configured in `APP_ENV=development` and Docker Desktop is stopped, AutoBench AI degrades to `local_dev_subprocess` and **explicitly tags every report and UI badge `is_fully_isolated: false`**. Start Docker Desktop and build `docker/Dockerfile.sandbox` (`docker build -f docker/Dockerfile.sandbox -t autobench-sandbox:latest .`) for full container isolation.
-- **Windows Application Control Policies**: If enterprise Windows policies block unsigned `.venv/Scripts/pytest.exe` or native Rollup `.node` binaries, invoke backend Python tools via `python -m pytest` / `python -m uvicorn` and run frontend production builds inside Docker (`docker compose up --build`).
-- **Security Limitations**: See [docs/SECURITY.md](docs/SECURITY.md) for full details on container kernel sharing, local fallback disclosure, and JWT gateway recommendations for production multi-tenant deployment.
+All 18 original AutoBench AI `/api/v1/*` endpoints remain preserved and fully tested.

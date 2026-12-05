@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/test_feature_mutually_exclusive.py::test_single_mutually_exclusive_option_succeeds PASSED [ 16%]
+tests/test_feature_mutually_exclusive.py::test_conflicting_options_fail_in_either_order PASSED [ 33%]
+tests/test_feature_mutually_exclusive.py::test_symmetric_conflict_when_declared_on_one_option_only PASSED [ 50%]
+tests/test_feature_mutually_exclusive.py::test_default_and_default_map_do_not_trigger_false_conflict PASSED [ 66%]
+tests/test_feature_mutually_exclusive.py::test_envvar_conflicts_with_cli_option PASSED [ 83%]
+tests/test_feature_mutually_exclusive.py::test_self_reference_unknown_name_and_metadata PASSED [100%]
+
+============================== 6 passed in 0.14s ===============================
+

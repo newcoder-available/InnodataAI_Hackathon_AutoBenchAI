@@ -787,11 +787,15 @@ def get_system_config(settings: Settings = Depends(get_settings)) -> Dict[str, A
             "model": settings.llm_model,
             "has_api_key": bool(
                 (settings.llm_provider == "openai" and settings.openai_api_key)
-                or (settings.llm_provider == "gemini" and settings.gemini_api_key)
+                or (settings.llm_provider == "gemini" and settings.effective_gemini_api_key)
                 or (settings.llm_provider == "anthropic" and settings.anthropic_api_key)
             ),
             "is_local_dev_mode": settings.llm_provider == "local_dev"
-            or not bool(settings.openai_api_key or settings.gemini_api_key or settings.anthropic_api_key),
+            or not bool(
+                settings.openai_api_key
+                or settings.effective_gemini_api_key
+                or settings.anthropic_api_key
+            ),
         },
         "sandbox": {
             "configured_backend": settings.execution_backend,
@@ -823,3 +827,28 @@ def update_scoring_policy(
     for k, v in updates.items():
         setattr(settings.scoring_policy, k, v)
     return {"scoring_policy": settings.scoring_policy.model_dump()}
+
+
+@router.post("/config/test-llm")
+def test_llm_connection(settings: Settings = Depends(get_settings)) -> Dict[str, Any]:
+    from app.llm.provider import build_llm_provider
+
+    provider = build_llm_provider(settings)
+    if provider.is_local_dev:
+        return {
+            "connected": False,
+            "provider": provider.provider_name,
+            "model": settings.llm_model,
+            "message": "No external API key configured; currently running in explicit local_dev mode.",
+        }
+    resp = provider.complete_json(
+        system_prompt="Return valid JSON only.",
+        user_prompt='Respond with {"status": "ok", "provider": "connected"}.',
+        temperature=0.0,
+    )
+    return {
+        "connected": True,
+        "provider": provider.provider_name,
+        "model": settings.llm_model,
+        "response": resp,
+    }

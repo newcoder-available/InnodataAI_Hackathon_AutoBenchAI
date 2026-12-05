@@ -1,0 +1,17 @@
+Obtaining file:///tmp/repo
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: click
+  Building editable for click (pyproject.toml): started
+  Building editable for click (pyproject.toml): finished with status 'done'
+  Created wheel for click: filename=click-8.5.1-py3-none-any.whl size=3072 sha256=e8694bff6738d4961461e495b9f0cba9f2a1b5033ea589028f9afe25a159d318
+  Stored in directory: /tmp/pip-ephem-wheel-cache-0dkmrkbu/wheels/82/2c/4a/3604515d8fa4245e3afcc48a9a77fcfd9d1838224433f78411
+Successfully built click
+Installing collected packages: click
+Successfully installed click-8.5.1

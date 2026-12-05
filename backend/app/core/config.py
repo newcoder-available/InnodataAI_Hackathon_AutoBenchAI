@@ -76,6 +76,7 @@ class Settings(BaseSettings):
 
     openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
+    google_api_key: str = Field(default="", alias="GOOGLE_API_KEY")
     anthropic_api_key: str = Field(default="", alias="ANTHROPIC_API_KEY")
 
     # Isolated Sandbox Configuration
@@ -94,11 +95,15 @@ class Settings(BaseSettings):
     scoring_policy: ScoringPolicyConfig = Field(default_factory=ScoringPolicyConfig)
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(".env", "../.env"),
         env_file_encoding="utf-8",
         extra="ignore",
         populate_by_name=True,
     )
+
+    @property
+    def effective_gemini_api_key(self) -> str:
+        return (self.gemini_api_key or self.google_api_key or "").strip()
 
     @property
     def cors_origins(self) -> List[str]:

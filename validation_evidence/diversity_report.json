@@ -1,0 +1,69 @@
+{
+  "total_tasks": 5,
+  "unique_categories": 5,
+  "unique_api_surfaces": 5,
+  "max_pairwise_similarity": 0.1587,
+  "all_passed_diversity_gate": true,
+  "items": [
+    {
+      "task_id": "task_001",
+      "slug": "mutually_exclusive_options",
+      "feature_category": "option_validation_rules",
+      "max_pairwise_similarity": 0.1197,
+      "distinct_api_surface": true,
+      "distinct_category": true,
+      "clarity_score": 100.0,
+      "diversity_score": 88.03,
+      "passed_gate": true,
+      "notes": []
+    },
+    {
+      "task_id": "task_002",
+      "slug": "group_command_aliases",
+      "feature_category": "cli_routing_and_help",
+      "max_pairwise_similarity": 0.1587,
+      "distinct_api_surface": true,
+      "distinct_category": true,
+      "clarity_score": 100.0,
+      "diversity_score": 84.13,
+      "passed_gate": true,
+      "notes": []
+    },
+    {
+      "task_id": "task_003",
+      "slug": "duration_param_type",
+      "feature_category": "parsing_and_types",
+      "max_pairwise_similarity": 0.0612,
+      "distinct_api_surface": true,
+      "distinct_category": true,
+      "clarity_score": 100.0,
+      "diversity_score": 93.88,
+      "passed_gate": true,
+      "notes": []
+    },
+    {
+      "task_id": "task_004",
+      "slug": "command_json_schema_export",
+      "feature_category": "serialization_and_introspection",
+      "max_pairwise_similarity": 0.1587,
+      "distinct_api_surface": true,
+      "distinct_category": true,
+      "clarity_score": 100.0,
+      "diversity_score": 84.13,
+      "passed_gate": true,
+      "notes": []
+    },
+    {
+      "task_id": "task_005",
+      "slug": "context_envvar_resolution",
+      "feature_category": "configuration_resolution",
+      "max_pairwise_similarity": 0.1098,
+      "distinct_api_surface": true,
+      "distinct_category": true,
+      "clarity_score": 100.0,
+      "diversity_score": 89.02,
+      "passed_gate": true,
+      "notes": []
+    }
+  ]
+}

@@ -9,6 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import router as api_v1_router
+from app.api.v1.track1_router import router as track1_router
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, set_correlation_id
@@ -54,6 +55,7 @@ def create_app() -> FastAPI:
 
     register_exception_handlers(app)
     app.include_router(api_v1_router, prefix=settings.api_v1_prefix)
+    app.include_router(track1_router, prefix=settings.api_v1_prefix)
 
     @app.get("/health", tags=["system"])
     def health() -> dict[str, str]:

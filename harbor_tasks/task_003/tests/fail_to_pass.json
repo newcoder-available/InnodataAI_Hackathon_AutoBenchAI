@@ -1,0 +1,13 @@
+{
+  "task_id": "task_003",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "description": "Independent feature tests expected to FAIL on untouched baseline and PASS with reference solution.",
+  "tests": [
+    "tests/test_feature_duration_type.py::test_duration_exports_and_single_units",
+    "tests/test_feature_duration_type.py::test_duration_compound_case_insensitive_and_bare_numbers",
+    "tests/test_feature_duration_type.py::test_duration_as_timedelta_and_passthrough",
+    "tests/test_feature_duration_type.py::test_duration_bounds_and_constructor_validation",
+    "tests/test_feature_duration_type.py::test_duration_invalid_inputs_rejected",
+    "tests/test_feature_duration_type.py::test_duration_cli_integration_and_info_dict"
+  ]
+}

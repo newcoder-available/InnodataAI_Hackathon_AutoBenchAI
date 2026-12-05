@@ -1,0 +1,47 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/test_feature_envvar_resolution.py::test_custom_envvar_prefix_separator_with_nested_group FAILED [ 20%]
+tests/test_feature_envvar_resolution.py::test_case_insensitive_envvar_lookup_and_exact_case_precedence FAILED [ 40%]
+tests/test_feature_envvar_resolution.py::test_default_case_sensitive_unchanged_and_subcommand_override FAILED [ 60%]
+tests/test_feature_envvar_resolution.py::test_resolve_envvar_names_and_info_dict FAILED [ 80%]
+tests/test_feature_envvar_resolution.py::test_invalid_envvar_separator_and_empty_env_fallback FAILED [100%]
+
+=================================== FAILURES ===================================
+____________ test_custom_envvar_prefix_separator_with_nested_group _____________
+tests/test_feature_envvar_resolution.py:25: in test_custom_envvar_prefix_separator_with_nested_group
+    assert res.exit_code == 0
+E   assert 1 == 0
+E    +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'envvar_prefix_separator'")>.exit_code
+________ test_case_insensitive_envvar_lookup_and_exact_case_precedence _________
+tests/test_feature_envvar_resolution.py:42: in test_case_insensitive_envvar_lookup_and_exact_case_precedence
+    assert r_lower.exit_code == 0
+E   assert 1 == 0
+E    +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'envvar_case_insensitive'")>.exit_code
+________ test_default_case_sensitive_unchanged_and_subcommand_override _________
+tests/test_feature_envvar_resolution.py:67: in test_default_case_sensitive_unchanged_and_subcommand_override
+    assert runner.invoke(cli, ["strict"], env={"app_host": "10.0.0.1"}).output.strip() == "localhost"
+E   AssertionError: assert '' == 'localhost'
+E     
+E     - localhost
+___________________ test_resolve_envvar_names_and_info_dict ____________________
+tests/test_feature_envvar_resolution.py:84: in test_resolve_envvar_names_and_info_dict
+    with click.Context(cli, **cli.context_settings) as ctx:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Context.__init__() got an unexpected keyword argument 'envvar_prefix_separator'
+_____________ test_invalid_envvar_separator_and_empty_env_fallback _____________
+tests/test_feature_envvar_resolution.py:100: in test_invalid_envvar_separator_and_empty_env_fallback
+    click.Context(dummy, envvar_prefix_separator="")
+E   TypeError: Context.__init__() got an unexpected keyword argument 'envvar_prefix_separator'
+=========================== short test summary info ============================
+FAILED tests/test_feature_envvar_resolution.py::test_custom_envvar_prefix_separator_with_nested_group
+FAILED tests/test_feature_envvar_resolution.py::test_case_insensitive_envvar_lookup_and_exact_case_precedence
+FAILED tests/test_feature_envvar_resolution.py::test_default_case_sensitive_unchanged_and_subcommand_override
+FAILED tests/test_feature_envvar_resolution.py::test_resolve_envvar_names_and_info_dict
+FAILED tests/test_feature_envvar_resolution.py::test_invalid_envvar_separator_and_empty_env_fallback
+============================== 5 failed in 0.22s ===============================
+

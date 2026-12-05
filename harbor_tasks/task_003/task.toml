@@ -1,0 +1,43 @@
+schema_version = "1.4"
+
+[task]
+name = "autobench/task-003-duration-param-type"
+version = "1.0.0"
+description = "Human-Readable Duration Parameter Type (click.Duration / click.DURATION)"
+authors = [
+    { name = "AutoBench AI Track 1 Coding Task Factory" },
+]
+keywords = [
+    "python",
+    "pallets/click",
+    "parsing_and_types",
+    "medium",
+]
+
+[metadata]
+task_id = "task_003"
+slug = "duration_param_type"
+repository = "pallets/click"
+source_repository_url = "https://github.com/pallets/click.git"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "Python"
+license = "BSD-3-Clause"
+test_runner = "pytest"
+feature_category = "parsing_and_types"
+complexity = "medium"
+harbor_version = "0.25.0"
+generator = "AutoBench AI"
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 300.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096
+workdir = "/app"
+allow_internet = false

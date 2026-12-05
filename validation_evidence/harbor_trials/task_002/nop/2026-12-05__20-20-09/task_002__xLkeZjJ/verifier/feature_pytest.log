@@ -1,0 +1,77 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/test_feature_group_aliases.py::test_command_decorator_and_add_command_aliases_resolve FAILED [ 20%]
+tests/test_feature_group_aliases.py::test_list_commands_canonical_only_and_help_groups_aliases FAILED [ 40%]
+tests/test_feature_group_aliases.py::test_subgroup_aliases_and_chain_mode FAILED [ 60%]
+tests/test_feature_group_aliases.py::test_alias_collision_and_validation_errors FAILED [ 80%]
+tests/test_feature_group_aliases.py::test_duplicate_within_same_alias_list_and_hidden_command FAILED [100%]
+
+=================================== FAILURES ===================================
+____________ test_command_decorator_and_add_command_aliases_resolve ____________
+tests/test_feature_group_aliases.py:13: in test_command_decorator_and_add_command_aliases_resolve
+    @cli.command(aliases=["co", "chk"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'
+__________ test_list_commands_canonical_only_and_help_groups_aliases ___________
+tests/test_feature_group_aliases.py:43: in test_list_commands_canonical_only_and_help_groups_aliases
+    @cli.command(aliases=["rm", "del"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'
+_____________________ test_subgroup_aliases_and_chain_mode _____________________
+tests/test_feature_group_aliases.py:68: in test_subgroup_aliases_and_chain_mode
+    @cli.command(aliases=["b"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'
+__________________ test_alias_collision_and_validation_errors __________________
+tests/test_feature_group_aliases.py:103: in test_alias_collision_and_validation_errors
+    @cli.command(aliases=["co"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'
+___________ test_duplicate_within_same_alias_list_and_hidden_command ___________
+tests/test_feature_group_aliases.py:142: in test_duplicate_within_same_alias_list_and_hidden_command
+    @cli.command(aliases=["s", "s"], hidden=True)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'
+=========================== short test summary info ============================
+FAILED tests/test_feature_group_aliases.py::test_command_decorator_and_add_command_aliases_resolve
+FAILED tests/test_feature_group_aliases.py::test_list_commands_canonical_only_and_help_groups_aliases
+FAILED tests/test_feature_group_aliases.py::test_subgroup_aliases_and_chain_mode
+FAILED tests/test_feature_group_aliases.py::test_alias_collision_and_validation_errors
+FAILED tests/test_feature_group_aliases.py::test_duplicate_within_same_alias_list_and_hidden_command
+============================== 5 failed in 0.86s ===============================
+

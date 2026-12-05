@@ -1,0 +1,165 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57c..adc25821 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -4,6 +4,7 @@ import collections.abc as cabc
+ import enum
+ import errno
+ import inspect
++import json
+ import os
+ import sys
+ import typing as t
+@@ -1047,6 +1048,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        help_json_option: bool = False,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1078,103 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.help_json_option = help_json_option
++        self._help_json_option: Option | None = None
++
++    @staticmethod
++    def _to_json_safe(value: t.Any) -> t.Any:
++        if value is UNSET or value is None:
++            return None
++        if callable(value):
++            return None
++        if isinstance(value, (bool, int, float, str)):
++            return value
++        if isinstance(value, (list, tuple, set)):
++            return [Command._to_json_safe(v) for v in value]
++        if isinstance(value, dict):
++            return {str(k): Command._to_json_safe(v) for k, v in value.items()}
++        return str(value)
++
++    def to_schema(
++        self,
++        ctx: Context | None = None,
++        *,
++        include_hidden: bool = False,
++    ) -> dict[str, t.Any]:
++        """Return a deterministic, JSON-serializable schema dictionary describing this command."""
++        if ctx is None:
++            ctx = Context(self, info_name=self.name)
++
++        internal_names = {"_click_default_help", "_click_help_json"}
++        params_schema: list[dict[str, t.Any]] = []
++        for param in self.get_params(ctx):
++            if param.name in internal_names:
++                continue
++            is_hidden = getattr(param, "hidden", False)
++            if is_hidden and not include_hidden:
++                continue
++            choices = (
++                [str(c) for c in param.type.choices]
++                if isinstance(param.type, types.Choice)
++                else None
++            )
++            envvar = param.envvar
++            if isinstance(envvar, str):
++                envvar_val: t.Any = envvar
++            elif envvar is not None:
++                envvar_val = [str(e) for e in envvar]
++            else:
++                envvar_val = None
++
++            params_schema.append(
++                {
++                    "name": param.name,
++                    "param_type": param.param_type_name,
++                    "opts": list(param.opts),
++                    "secondary_opts": list(param.secondary_opts),
++                    "type_name": param.type.name,
++                    "required": bool(param.required),
++                    "multiple": bool(param.multiple),
++                    "is_flag": bool(getattr(param, "is_flag", False)),
++                    "default": self._to_json_safe(param.default),
++                    "envvar": envvar_val,
++                    "help": getattr(param, "help", None),
++                    "choices": choices,
++                }
++            )
++
++        return {
++            "name": self.name,
++            "kind": "command",
++            "help": self.help,
++            "short_help": self.short_help,
++            "deprecated": self.deprecated,
++            "hidden": bool(self.hidden),
++            "params": params_schema,
++        }
++
++    def get_help_json_option(self, ctx: Context) -> Option | None:
++        if not self.help_json_option:
++            return None
++        for param in self.params:
++            if "--help-json" in param.opts or "--help-json" in param.secondary_opts:
++                return None
++        if self._help_json_option is None:
++            def _show_help_json(c: Context, _param: Parameter, value: bool) -> None:
++                if not value or c.resilient_parsing:
++                    return
++                echo(json.dumps(self.to_schema(c), indent=2, sort_keys=True), color=c.color)
++                c.exit(0)
++
++            self._help_json_option = Option(
++                ["--help-json", "_click_help_json"],
++                is_flag=True,
++                is_eager=True,
++                expose_value=False,
++                callback=_show_help_json,
++                help=_("Show command schema as JSON and exit."),
++            )
++        return self._help_json_option
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1106,6 +1205,9 @@ class Command:
+ 
+         if help_option is not None:
+             params = [*params, help_option]
++        help_json_opt = self.get_help_json_option(ctx)
++        if help_json_opt is not None:
++            params = [*params, help_json_opt]
+ 
+         if __debug__:
+             import warnings
+@@ -1782,6 +1884,30 @@ class Group(Command):
+                         "A group in chain mode cannot have optional arguments."
+                     )
+ 
++    def to_schema(
++        self,
++        ctx: Context | None = None,
++        *,
++        include_hidden: bool = False,
++    ) -> dict[str, t.Any]:
++        if ctx is None:
++            ctx = Context(self, info_name=self.name)
++        schema = super().to_schema(ctx, include_hidden=include_hidden)
++        schema["kind"] = "group"
++        schema["chain"] = bool(self.chain)
++        subcommands: dict[str, t.Any] = {}
++        for name in self.list_commands(ctx):
++            cmd = self.get_command(ctx, name)
++            if cmd is None:
++                continue
++            if cmd.hidden and not include_hidden:
++                continue
++            sub_ctx = ctx._make_sub_context(cmd)
++            with sub_ctx.scope(cleanup=False):
++                subcommands[name] = cmd.to_schema(sub_ctx, include_hidden=include_hidden)
++        schema["subcommands"] = subcommands
++        return schema
++
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         info_dict = super().to_info_dict(ctx)
+         commands = {}

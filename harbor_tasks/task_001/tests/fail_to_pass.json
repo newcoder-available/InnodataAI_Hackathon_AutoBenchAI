@@ -1,0 +1,13 @@
+{
+  "task_id": "task_001",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "description": "Independent feature tests expected to FAIL on untouched baseline and PASS with reference solution.",
+  "tests": [
+    "tests/test_feature_mutually_exclusive.py::test_single_mutually_exclusive_option_succeeds",
+    "tests/test_feature_mutually_exclusive.py::test_conflicting_options_fail_in_either_order",
+    "tests/test_feature_mutually_exclusive.py::test_symmetric_conflict_when_declared_on_one_option_only",
+    "tests/test_feature_mutually_exclusive.py::test_default_and_default_map_do_not_trigger_false_conflict",
+    "tests/test_feature_mutually_exclusive.py::test_envvar_conflicts_with_cli_option",
+    "tests/test_feature_mutually_exclusive.py::test_self_reference_unknown_name_and_metadata"
+  ]
+}

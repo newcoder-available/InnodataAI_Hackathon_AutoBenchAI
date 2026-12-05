@@ -1,0 +1,84 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/test_feature_mutually_exclusive.py::test_single_mutually_exclusive_option_succeeds FAILED [ 16%]
+tests/test_feature_mutually_exclusive.py::test_conflicting_options_fail_in_either_order FAILED [ 33%]
+tests/test_feature_mutually_exclusive.py::test_symmetric_conflict_when_declared_on_one_option_only FAILED [ 50%]
+tests/test_feature_mutually_exclusive.py::test_default_and_default_map_do_not_trigger_false_conflict FAILED [ 66%]
+tests/test_feature_mutually_exclusive.py::test_envvar_conflicts_with_cli_option FAILED [ 83%]
+tests/test_feature_mutually_exclusive.py::test_self_reference_unknown_name_and_metadata FAILED [100%]
+
+=================================== FAILURES ===================================
+________________ test_single_mutually_exclusive_option_succeeds ________________
+tests/test_feature_mutually_exclusive.py:10: in test_single_mutually_exclusive_option_succeeds
+    @click.option("--yaml", "as_yaml", is_flag=True, mutually_exclusive_with=["as_json"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3004: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'mutually_exclusive_with'
+________________ test_conflicting_options_fail_in_either_order _________________
+tests/test_feature_mutually_exclusive.py:30: in test_conflicting_options_fail_in_either_order
+    @click.option("--json", "as_json", is_flag=True, mutually_exclusive_with=["--yaml"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3004: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'mutually_exclusive_with'
+___________ test_symmetric_conflict_when_declared_on_one_option_only ___________
+tests/test_feature_mutually_exclusive.py:46: in test_symmetric_conflict_when_declared_on_one_option_only
+    @click.option("--fast", is_flag=True, mutually_exclusive_with=["thorough"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3004: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'mutually_exclusive_with'
+__________ test_default_and_default_map_do_not_trigger_false_conflict __________
+tests/test_feature_mutually_exclusive.py:59: in test_default_and_default_map_do_not_trigger_false_conflict
+    @click.option("--mode-a", default="alpha", mutually_exclusive_with=["mode_b"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3004: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'mutually_exclusive_with'
+____________________ test_envvar_conflicts_with_cli_option _____________________
+tests/test_feature_mutually_exclusive.py:72: in test_envvar_conflicts_with_cli_option
+    @click.option("--token", envvar="APP_TOKEN", mutually_exclusive_with=["password"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3004: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'mutually_exclusive_with'
+________________ test_self_reference_unknown_name_and_metadata _________________
+tests/test_feature_mutually_exclusive.py:85: in test_self_reference_unknown_name_and_metadata
+    @click.option("--alpha", is_flag=True, mutually_exclusive_with=["alpha", "nonexistent", "--beta"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:3004: in __init__
+    super().__init__(
+E   TypeError: Parameter.__init__() got an unexpected keyword argument 'mutually_exclusive_with'
+=========================== short test summary info ============================
+FAILED tests/test_feature_mutually_exclusive.py::test_single_mutually_exclusive_option_succeeds
+FAILED tests/test_feature_mutually_exclusive.py::test_conflicting_options_fail_in_either_order
+FAILED tests/test_feature_mutually_exclusive.py::test_symmetric_conflict_when_declared_on_one_option_only
+FAILED tests/test_feature_mutually_exclusive.py::test_default_and_default_map_do_not_trigger_false_conflict
+FAILED tests/test_feature_mutually_exclusive.py::test_envvar_conflicts_with_cli_option
+FAILED tests/test_feature_mutually_exclusive.py::test_self_reference_unknown_name_and_metadata
+============================== 6 failed in 0.98s ===============================
+

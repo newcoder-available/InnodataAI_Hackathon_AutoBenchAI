@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/test_feature_duration_type.py::test_duration_exports_and_single_units PASSED [ 16%]
+tests/test_feature_duration_type.py::test_duration_compound_case_insensitive_and_bare_numbers PASSED [ 33%]
+tests/test_feature_duration_type.py::test_duration_as_timedelta_and_passthrough PASSED [ 50%]
+tests/test_feature_duration_type.py::test_duration_bounds_and_constructor_validation PASSED [ 66%]
+tests/test_feature_duration_type.py::test_duration_invalid_inputs_rejected PASSED [ 83%]
+tests/test_feature_duration_type.py::test_duration_cli_integration_and_info_dict PASSED [100%]
+
+============================== 6 passed in 0.17s ===============================
+

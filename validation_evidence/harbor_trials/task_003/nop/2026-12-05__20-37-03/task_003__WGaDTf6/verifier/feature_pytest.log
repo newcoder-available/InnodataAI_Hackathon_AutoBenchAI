@@ -1,0 +1,64 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/test_feature_duration_type.py::test_duration_exports_and_single_units FAILED [ 16%]
+tests/test_feature_duration_type.py::test_duration_compound_case_insensitive_and_bare_numbers FAILED [ 33%]
+tests/test_feature_duration_type.py::test_duration_as_timedelta_and_passthrough FAILED [ 50%]
+tests/test_feature_duration_type.py::test_duration_bounds_and_constructor_validation FAILED [ 66%]
+tests/test_feature_duration_type.py::test_duration_invalid_inputs_rejected FAILED [ 83%]
+tests/test_feature_duration_type.py::test_duration_cli_integration_and_info_dict FAILED [100%]
+
+=================================== FAILURES ===================================
+____________________ test_duration_exports_and_single_units ____________________
+tests/test_feature_duration_type.py:10: in test_duration_exports_and_single_units
+    assert hasattr(click, "Duration")
+E   AssertionError: assert False
+E    +  where False = hasattr(click, 'Duration')
+___________ test_duration_compound_case_insensitive_and_bare_numbers ___________
+tests/test_feature_duration_type.py:22: in test_duration_compound_case_insensitive_and_bare_numbers
+    assert click.DURATION.convert("2h30m15s", None, None) == pytest.approx(9015.0)
+           ^^^^^^^^^^^^^^
+src/click/__init__.py:144: in __getattr__
+    raise AttributeError(name)
+E   AttributeError: DURATION
+__________________ test_duration_as_timedelta_and_passthrough __________________
+tests/test_feature_duration_type.py:30: in test_duration_as_timedelta_and_passthrough
+    td_type = click.Duration(as_timedelta=True)
+              ^^^^^^^^^^^^^^
+src/click/__init__.py:144: in __getattr__
+    raise AttributeError(name)
+E   AttributeError: Duration
+_______________ test_duration_bounds_and_constructor_validation ________________
+tests/test_feature_duration_type.py:41: in test_duration_bounds_and_constructor_validation
+    bounded = click.Duration(min_seconds=10, max_seconds=60)
+              ^^^^^^^^^^^^^^
+src/click/__init__.py:144: in __getattr__
+    raise AttributeError(name)
+E   AttributeError: Duration
+____________________ test_duration_invalid_inputs_rejected _____________________
+tests/test_feature_duration_type.py:59: in test_duration_invalid_inputs_rejected
+    click.DURATION.convert(bad, None, None)
+    ^^^^^^^^^^^^^^
+src/click/__init__.py:144: in __getattr__
+    raise AttributeError(name)
+E   AttributeError: DURATION
+_________________ test_duration_cli_integration_and_info_dict __________________
+tests/test_feature_duration_type.py:64: in test_duration_cli_integration_and_info_dict
+    @click.option("--timeout", type=click.Duration(min_seconds=1, max_seconds=300), default="30s")
+                                    ^^^^^^^^^^^^^^
+src/click/__init__.py:144: in __getattr__
+    raise AttributeError(name)
+E   AttributeError: Duration
+=========================== short test summary info ============================
+FAILED tests/test_feature_duration_type.py::test_duration_exports_and_single_units
+FAILED tests/test_feature_duration_type.py::test_duration_compound_case_insensitive_and_bare_numbers
+FAILED tests/test_feature_duration_type.py::test_duration_as_timedelta_and_passthrough
+FAILED tests/test_feature_duration_type.py::test_duration_bounds_and_constructor_validation
+FAILED tests/test_feature_duration_type.py::test_duration_invalid_inputs_rejected
+FAILED tests/test_feature_duration_type.py::test_duration_cli_integration_and_info_dict
+============================== 6 failed in 0.54s ===============================
+

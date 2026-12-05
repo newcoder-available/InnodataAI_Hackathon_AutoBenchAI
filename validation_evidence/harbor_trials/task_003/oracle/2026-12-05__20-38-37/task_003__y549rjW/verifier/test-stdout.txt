@@ -1,0 +1,1 @@
+[AutoBench Verifier] regression_ok=True feature=6P/0F/0E reward=1.0

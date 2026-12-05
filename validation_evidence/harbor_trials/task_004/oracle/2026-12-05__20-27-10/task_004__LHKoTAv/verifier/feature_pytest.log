@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/test_feature_json_schema.py::test_command_to_schema_is_json_serializable_with_callable_and_choice PASSED [ 25%]
+tests/test_feature_json_schema.py::test_group_to_schema_recursively_serializes_subcommands PASSED [ 50%]
+tests/test_feature_json_schema.py::test_help_json_option_prints_schema_and_exits_zero_eagerly PASSED [ 75%]
+tests/test_feature_json_schema.py::test_help_json_disabled_by_default_and_user_collision_safe PASSED [100%]
+
+============================== 4 passed in 0.06s ===============================
+

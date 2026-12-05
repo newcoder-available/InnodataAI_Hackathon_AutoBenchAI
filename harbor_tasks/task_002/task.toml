@@ -1,0 +1,43 @@
+schema_version = "1.4"
+
+[task]
+name = "autobench/task-002-group-command-aliases"
+version = "1.0.0"
+description = "First-Class Command Aliases on click.Group"
+authors = [
+    { name = "AutoBench AI Track 1 Coding Task Factory" },
+]
+keywords = [
+    "python",
+    "pallets/click",
+    "cli_routing_and_help",
+    "high",
+]
+
+[metadata]
+task_id = "task_002"
+slug = "group_command_aliases"
+repository = "pallets/click"
+source_repository_url = "https://github.com/pallets/click.git"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+language = "Python"
+license = "BSD-3-Clause"
+test_runner = "pytest"
+feature_category = "cli_routing_and_help"
+complexity = "high"
+harbor_version = "0.25.0"
+generator = "AutoBench AI"
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 300.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096
+workdir = "/app"
+allow_internet = false
