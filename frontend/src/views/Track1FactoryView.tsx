@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   Code2,
   Container,
-  Cpu,
   FileCode2,
   FolderCheck,
   GitCommit,
@@ -334,40 +333,57 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
   const activeTask = run?.tasks.find((t) => t.spec.task_id === selectedTaskId) || run?.tasks[0] || null;
   const activeRepoMeta = repos.find((r) => r.repo_key === selectedRepo);
 
+  const stages: Array<[Track1Screen, string, string]> = [
+    ['t1_repo_config', '01', 'Repo Config'],
+    ['t1_repo_intel', '02', 'Repo Intelligence'],
+    ['t1_task_gen', '03', '5-Task Generation'],
+    ['t1_ref_impl', '04', 'Ref Impl & Tests'],
+    ['t1_harbor_val', '05', 'Harbor Validation'],
+    ['t1_submission', '06', 'Final Submission'],
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Top 6-Stage Track 1 Stepper */}
-      <div className="panel p-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5">
-          {(
-            [
-              ['t1_repo_config', '1. Repo Config'],
-              ['t1_repo_intel', '2. Repo Intelligence'],
-              ['t1_task_gen', '3. 5-Task Generation'],
-              ['t1_ref_impl', '4. Ref Impl & Tests'],
-              ['t1_harbor_val', '5. Harbor Validation'],
-              ['t1_submission', '6. Final Submission'],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              onClick={() => onNavigateScreen(id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                screen === id
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+      {/* Top 6-Stage Pipeline Stepper */}
+      <div className="panel p-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1">
+          {stages.map(([id, num, label]) => {
+            const active = screen === id;
+            return (
+              <button
+                key={id}
+                onClick={() => onNavigateScreen(id)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                  active
+                    ? 'bg-[#0066CC] text-white shadow-[0_1px_2px_rgba(0,102,204,0.2)]'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+              >
+                <span
+                  className={`font-mono text-[10px] px-1 py-0.5 rounded ${
+                    active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
+                  }`}
+                >
+                  {num}
+                </span>
+                {label}
+              </button>
+            );
+          })}
         </div>
-        <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-          <span className="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/30 text-emerald-300">
+
+        <div className="flex items-center gap-2 text-xs font-mono">
+          <span className="px-2.5 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-700 font-medium">
             Harbor {harborVersion}
           </span>
           {run && (
-            <span className="px-2 py-0.5 rounded bg-indigo-950/60 border border-indigo-500/30 text-indigo-300">
+            <span
+              className={`px-2.5 py-1 rounded-md border font-semibold ${
+                run.all_five_passed
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                  : 'bg-amber-50 border-amber-200 text-amber-800'
+              }`}
+            >
               {run.passed_tasks_count}/5 PASS
             </span>
           )}
@@ -375,14 +391,14 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-lg bg-rose-950/50 border border-rose-500/40 text-rose-200 text-xs flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
+        <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
           <span>{error}</span>
         </div>
       )}
       {notice && (
-        <div className="p-3.5 rounded-lg bg-emerald-950/50 border border-emerald-500/40 text-emerald-200 text-xs flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
           <span>{notice}</span>
         </div>
       )}
@@ -390,43 +406,67 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
       {/* SCREEN 1: REPOSITORY CONFIGURATION */}
       {screen === 't1_repo_config' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {repos.map((r) => {
-              const selected = r.repo_key === selectedRepo;
-              return (
-                <div
-                  key={r.repo_key}
-                  onClick={() => {
-                    setSelectedRepo(r.repo_key);
-                    setSelectedCommit(r.default_base_commit || r.default_stable_tag);
-                  }}
-                  className={`panel p-5 cursor-pointer transition-all ${
-                    selected ? 'border-indigo-500 bg-indigo-950/30' : 'hover:border-slate-700'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-sm font-semibold text-white">{r.full_name}</span>
-                    <StatusBadge value={r.language} />
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">Approved Official Starter Repositories</h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Select one target repository to pin a stable commit, validate baseline tests in Docker, and generate 5 Harbor tasks.
+                </p>
+              </div>
+              <span className="text-[11px] font-mono text-slate-500">Allowlist: 3 Official Repos</span>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              {repos.map((r) => {
+                const selected = r.repo_key === selectedRepo;
+                return (
+                  <div
+                    key={r.repo_key}
+                    onClick={() => {
+                      setSelectedRepo(r.repo_key);
+                      setSelectedCommit(r.default_base_commit || r.default_stable_tag);
+                    }}
+                    className={`panel p-5 cursor-pointer transition-all ${
+                      selected
+                        ? 'border-[#0066CC] ring-2 ring-[#0066CC]/15 bg-blue-50/30'
+                        : 'hover:border-slate-300 hover:bg-slate-50/50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-sm font-semibold text-slate-900">{r.full_name}</span>
+                      <StatusBadge value={r.language} />
+                    </div>
+                    <p className="text-xs text-slate-600 mt-1.5">{r.domain}</p>
+                    <div className="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-[11px] font-mono text-slate-500">
+                      <div className="flex justify-between">
+                        <span>Runner</span>
+                        <span className="text-slate-800 font-medium">{r.test_runner}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Image</span>
+                        <span className="text-slate-700">{r.docker_base_image}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Default Tag</span>
+                        <span className="text-[#0052A3] font-semibold">{r.default_stable_tag}</span>
+                      </div>
+                    </div>
                   </div>
-                  <p className="text-xs text-slate-400 mt-1.5">{r.domain}</p>
-                  <div className="mt-3 space-y-1 text-[11px] font-mono text-slate-400">
-                    <div>Runner: <span className="text-slate-200">{r.test_runner}</span></div>
-                    <div>Image: <span className="text-sky-300">{r.docker_base_image}</span></div>
-                    <div>Tag: <span className="text-indigo-300">{r.default_stable_tag}</span></div>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
           <div className="panel p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-              <GitCommit className="w-4 h-4 text-indigo-400" />
-              Starting Commit & Baseline Integrity Validation
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+              <GitCommit className="w-4 h-4 text-[#0066CC]" />
+              Starting Commit &amp; Baseline Integrity Validation
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="md:col-span-2">
-                <label className="block text-xs text-slate-400 mb-1">Full 40-Character Base Commit SHA or Stable Tag</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">
+                  Full 40-Character Base Commit SHA or Stable Tag
+                </label>
                 <input
                   value={selectedCommit}
                   onChange={(e) => setSelectedCommit(e.target.value)}
@@ -434,7 +474,7 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
                   placeholder="cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
                 />
               </div>
-              <div className="flex items-end gap-2">
+              <div className="flex items-end">
                 <button onClick={handleDiscoverCommits} disabled={busy !== null} className="btn-secondary w-full">
                   {busy === 'commits' ? 'Discovering...' : 'Discover Stable Tags'}
                 </button>
@@ -447,58 +487,68 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
                   <button
                     key={c.commit_sha}
                     onClick={() => setSelectedCommit(c.commit_sha)}
-                    className={`px-2.5 py-1 rounded border text-xs font-mono ${
+                    className={`px-2.5 py-1 rounded-md border text-xs font-mono transition-colors ${
                       selectedCommit === c.commit_sha
-                        ? 'bg-indigo-600/30 border-indigo-400 text-white'
-                        : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-600'
+                        ? 'bg-blue-50 border-[#0066CC] text-[#0052A3] font-semibold'
+                        : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'
                     }`}
                   >
-                    {c.tag ? `${c.tag} · ` : ''}{c.commit_sha.slice(0, 12)}
+                    {c.tag ? `${c.tag} · ` : ''}
+                    {c.commit_sha.slice(0, 12)}
                   </button>
                 ))}
               </div>
             )}
 
             {activeRepoMeta && (
-              <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-slate-300 space-y-1">
-                <div>URL: <span className="text-sky-300">{activeRepoMeta.url}</span></div>
-                <div>Install: <span className="text-emerald-300">{activeRepoMeta.install_command}</span> · Tests: <span className="text-emerald-300">{activeRepoMeta.test_command}</span></div>
+              <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs font-mono text-slate-600 space-y-1">
+                <div>
+                  URL: <span className="text-[#0052A3] font-medium">{activeRepoMeta.url}</span>
+                </div>
+                <div>
+                  Install: <span className="text-slate-800">{activeRepoMeta.install_command}</span> · Tests:{' '}
+                  <span className="text-emerald-700 font-medium">{activeRepoMeta.test_command}</span>
+                </div>
               </div>
             )}
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 pt-1">
               <button onClick={handleValidateBaseline} disabled={busy !== null} className="btn-secondary">
-                <ShieldCheck className="w-4 h-4" />
+                <ShieldCheck className="w-4 h-4 text-[#0066CC]" />
                 {busy === 'baseline' ? 'Validating Baseline in Docker...' : 'Run Docker Baseline Integrity Check'}
               </button>
               <button onClick={handleRunFactory} disabled={busy !== null} className="btn-primary">
                 <Play className="w-4 h-4" />
-                {busy === 'factory' ? 'Running Complete 5-Task Harbor Factory...' : 'Execute Complete 5-Task Factory & Harbor Validation'}
+                {busy === 'factory'
+                  ? 'Running Complete 5-Task Harbor Factory...'
+                  : 'Execute Complete 5-Task Factory & Harbor Validation'}
               </button>
             </div>
 
             {run?.baseline && (
-              <div className="p-4 rounded-lg bg-slate-950/90 border border-slate-800 grid grid-cols-2 lg:grid-cols-5 gap-3 text-xs font-mono">
+              <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-2 lg:grid-cols-5 gap-4 text-xs font-mono">
                 <div>
-                  <span className="text-slate-500 block">Base Commit</span>
-                  <span className="text-indigo-300">{run.baseline.base_commit.slice(0, 16)}...</span>
+                  <span className="text-slate-500 block font-sans text-[11px] font-medium mb-0.5">Base Commit</span>
+                  <span className="text-[#0052A3] font-semibold">{run.baseline.base_commit.slice(0, 16)}...</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Working Tree</span>
-                  <span className="text-emerald-300">{run.baseline.working_tree_clean ? 'CLEAN' : 'DIRTY'}</span>
+                  <span className="text-slate-500 block font-sans text-[11px] font-medium mb-0.5">Working Tree</span>
+                  <span className="text-emerald-700 font-semibold">
+                    {run.baseline.working_tree_clean ? 'CLEAN' : 'DIRTY'}
+                  </span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Baseline Tests</span>
-                  <span className="text-emerald-300">
+                  <span className="text-slate-500 block font-sans text-[11px] font-medium mb-0.5">Baseline Tests</span>
+                  <span className="text-emerald-700 font-semibold tabular-nums">
                     {run.baseline.passed_tests}P / {run.baseline.failed_tests}F
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Docker Isolated</span>
-                  <span className="text-sky-300">{String(run.baseline.validated_in_docker)}</span>
+                  <span className="text-slate-500 block font-sans text-[11px] font-medium mb-0.5">Docker Isolated</span>
+                  <span className="text-slate-800 font-semibold">{String(run.baseline.validated_in_docker)}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Status</span>
+                  <span className="text-slate-500 block font-sans text-[11px] font-medium mb-0.5">Status</span>
                   <StatusBadge value={run.baseline.baseline_passed ? 'APPROVED' : 'FAILED'} />
                 </div>
               </div>
@@ -512,36 +562,39 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
         <div className="space-y-6">
           {!run?.intelligence ? (
             <div className="panel p-10 text-center text-sm text-slate-500">
-              Run the Track 1 Factory to populate Repository Intelligence & Feature Discovery evidence.
+              Run the Track 1 Factory to populate Repository Intelligence &amp; Feature Discovery evidence.
             </div>
           ) : (
             <>
-              <div className="panel p-5 space-y-2">
-                <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                  <Microscope className="w-4 h-4 text-indigo-400" />
+              <div className="panel p-5 space-y-2 border-l-[3px] border-l-[#0066CC]">
+                <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                  <Microscope className="w-4 h-4 text-[#0066CC]" />
                   Agent 1 Repository Intelligence — {run.repo_key} @ {run.base_commit.slice(0, 12)}
                 </h3>
-                <p className="text-sm text-slate-300">{run.intelligence.architecture_summary}</p>
+                <p className="text-sm text-slate-600 leading-relaxed">{run.intelligence.architecture_summary}</p>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="panel p-5 space-y-3">
-                  <h4 className="text-sm font-semibold text-white">
-                    Discovered Modules & Public APIs ({run.intelligence.modules.filter((m) => !m.is_test).length} source modules)
+                  <h4 className="text-sm font-semibold text-slate-900">
+                    Discovered Modules &amp; Public APIs ({run.intelligence.modules.filter((m) => !m.is_test).length} source modules)
                   </h4>
                   <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
                     {run.intelligence.modules
                       .filter((m) => !m.is_test)
                       .slice(0, 20)
                       .map((m) => (
-                        <div key={m.path} className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs">
+                        <div key={m.path} className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 text-xs">
                           <div className="flex justify-between font-mono">
-                            <span className="text-indigo-300">{m.path}</span>
-                            <span className="text-slate-500">{m.loc} LOC</span>
+                            <span className="text-[#0052A3] font-semibold">{m.path}</span>
+                            <span className="text-slate-500 tabular-nums">{m.loc} LOC</span>
                           </div>
                           <div className="mt-1.5 flex flex-wrap gap-1">
                             {m.symbols.slice(0, 8).map((s) => (
-                              <span key={s.name} className="px-1.5 py-0.5 rounded bg-slate-900 font-mono text-[10px] text-slate-300">
+                              <span
+                                key={s.name}
+                                className="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-mono text-[10px] text-slate-700"
+                              >
                                 {s.name}
                               </span>
                             ))}
@@ -553,24 +606,26 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
 
                 {run.feature_discovery && (
                   <div className="panel p-5 space-y-4">
-                    <h4 className="text-sm font-semibold text-white">
-                      Agent 2 Feature Discovery & Upstream-Absence Filter ({run.feature_discovery.accepted_count} accepted /{' '}
+                    <h4 className="text-sm font-semibold text-slate-900">
+                      Agent 2 Feature Discovery &amp; Upstream-Absence Filter ({run.feature_discovery.accepted_count} accepted /{' '}
                       {run.feature_discovery.rejected_count} rejected)
                     </h4>
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       {run.feature_discovery.accepted_opportunities.map((o) => (
-                        <div key={o.slug} className="p-3 rounded-lg bg-emerald-950/20 border border-emerald-500/30 text-xs">
-                          <div className="flex justify-between">
-                            <span className="font-semibold text-emerald-200">{o.title}</span>
-                            <span className="font-mono text-emerald-400">Rank {o.overall_rank_score}</span>
+                        <div key={o.slug} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-200 text-xs">
+                          <div className="flex justify-between gap-2">
+                            <span className="font-semibold text-emerald-900">{o.title}</span>
+                            <span className="font-mono font-semibold text-emerald-700 shrink-0">
+                              Rank {o.overall_rank_score}
+                            </span>
                           </div>
-                          <p className="text-slate-400 mt-1">{o.summary}</p>
+                          <p className="text-slate-600 mt-1 leading-relaxed">{o.summary}</p>
                         </div>
                       ))}
                       {run.feature_discovery.rejected_opportunities.map((o) => (
-                        <div key={o.slug} className="p-3 rounded-lg bg-rose-950/25 border border-rose-500/30 text-xs">
-                          <div className="font-semibold text-rose-200">REJECTED: {o.title}</div>
-                          <div className="text-rose-300/90 font-mono text-[11px] mt-0.5">{o.rejection_reason}</div>
+                        <div key={o.slug} className="p-3 rounded-lg bg-rose-50/70 border border-rose-200 text-xs">
+                          <div className="font-semibold text-rose-900">REJECTED: {o.title}</div>
+                          <div className="text-rose-700 font-mono text-[11px] mt-0.5">{o.rejection_reason}</div>
                         </div>
                       ))}
                     </div>
@@ -590,50 +645,58 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
           ) : (
             <>
               {run.diversity_report && (
-                <div className="panel p-4 grid grid-cols-2 lg:grid-cols-5 gap-3 text-xs font-mono">
+                <div className="panel p-4 grid grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
                   <div>
-                    <span className="text-slate-500 block">Tasks Generated</span>
-                    <span className="text-white text-base font-bold">{run.diversity_report.total_tasks} / 5</span>
+                    <span className="text-slate-500 block font-medium mb-0.5">Tasks Generated</span>
+                    <span className="text-slate-900 font-mono text-lg font-bold tabular-nums">
+                      {run.diversity_report.total_tasks} / 5
+                    </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block">Unique Categories</span>
-                    <span className="text-emerald-300 text-base font-bold">{run.diversity_report.unique_categories}</span>
+                    <span className="text-slate-500 block font-medium mb-0.5">Unique Categories</span>
+                    <span className="text-emerald-700 font-mono text-lg font-bold tabular-nums">
+                      {run.diversity_report.unique_categories}
+                    </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block">Unique API Surfaces</span>
-                    <span className="text-sky-300 text-base font-bold">{run.diversity_report.unique_api_surfaces}</span>
+                    <span className="text-slate-500 block font-medium mb-0.5">Unique API Surfaces</span>
+                    <span className="text-[#0066CC] font-mono text-lg font-bold tabular-nums">
+                      {run.diversity_report.unique_api_surfaces}
+                    </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block">Max Pairwise Similarity</span>
-                    <span className="text-indigo-300 text-base font-bold">{run.diversity_report.max_pairwise_similarity}</span>
+                    <span className="text-slate-500 block font-medium mb-0.5">Max Pairwise Similarity</span>
+                    <span className="text-slate-900 font-mono text-lg font-bold tabular-nums">
+                      {run.diversity_report.max_pairwise_similarity}
+                    </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block">Diversity Gate</span>
+                    <span className="text-slate-500 block font-medium mb-1">Diversity Gate</span>
                     <StatusBadge value={run.diversity_report.all_passed_diversity_gate ? 'APPROVED' : 'REJECTED'} />
                   </div>
                 </div>
               )}
 
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 {run.tasks.map((t) => (
                   <div key={t.spec.task_id} className="panel p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-indigo-300 font-semibold">{t.spec.task_id}</span>
+                        <span className="font-mono text-xs text-[#0052A3] font-bold">{t.spec.task_id}</span>
                         <StatusBadge value={t.spec.complexity} />
-                        <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 font-mono text-[11px] text-sky-300">
+                        <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-700">
                           {t.spec.feature_category}
                         </span>
                       </div>
                       <StatusBadge value={t.final_status === 'PASS' ? 'APPROVED' : t.final_status} />
                     </div>
-                    <h4 className="text-base font-semibold text-white">{t.spec.title}</h4>
-                    <p className="text-xs text-slate-300">{t.spec.problem_statement}</p>
-                    <div className="text-xs font-mono text-slate-400">
-                      Affected API: <span className="text-indigo-300">{t.spec.affected_api}</span> · Diversity Dimension:{' '}
-                      <span className="text-emerald-300">{t.spec.diversity_dimension}</span>
+                    <h4 className="text-base font-semibold text-slate-900">{t.spec.title}</h4>
+                    <p className="text-xs text-slate-600 leading-relaxed">{t.spec.problem_statement}</p>
+                    <div className="text-xs font-mono text-slate-500 pt-1">
+                      Affected API: <span className="text-[#0052A3] font-medium">{t.spec.affected_api}</span> · Diversity Dimension:{' '}
+                      <span className="text-emerald-700 font-medium">{t.spec.diversity_dimension}</span>
                     </div>
-                    <ul className="text-xs text-slate-400 list-disc pl-5 space-y-0.5">
+                    <ul className="text-xs text-slate-600 list-disc pl-5 space-y-1">
                       {t.spec.acceptance_criteria.slice(0, 4).map((ac, i) => (
                         <li key={i}>{ac}</li>
                       ))}
@@ -653,15 +716,15 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
             <div className="panel p-10 text-center text-sm text-slate-500">No tasks available.</div>
           ) : (
             <>
-              <div className="panel p-4 flex flex-wrap items-center gap-2">
+              <div className="panel p-3.5 flex flex-wrap items-center gap-2">
                 {run!.tasks.map((t) => (
                   <button
                     key={t.spec.task_id}
                     onClick={() => setSelectedTaskId(t.spec.task_id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors ${
                       activeTask.spec.task_id === t.spec.task_id
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-900 text-slate-300 hover:bg-slate-800'
+                        ? 'bg-[#0066CC] text-white font-semibold'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
                     }`}
                   >
                     {t.spec.task_id} · {t.spec.slug}
@@ -671,32 +734,35 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
 
               <div className="panel p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                    <Code2 className="w-4 h-4 text-indigo-400" />
+                  <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                    <Code2 className="w-4 h-4 text-[#0066CC]" />
                     Agent 4 Reference Patch — {activeTask.spec.task_id}
                   </h3>
-                  <span className="text-xs font-mono text-emerald-300">
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-xs font-mono font-semibold text-emerald-700">
                     git apply --check = {String(activeTask.reference_patch.patch_verified_clean_apply).toUpperCase()}
                   </span>
                 </div>
-                <p className="text-xs text-slate-300">{activeTask.reference_patch.explanation}</p>
+                <p className="text-xs text-slate-600 leading-relaxed">{activeTask.reference_patch.explanation}</p>
                 <DiffViewer diff={activeTask.reference_patch.patch_diff} />
               </div>
 
               <div className="panel p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-white">
+                  <h3 className="text-sm font-semibold text-slate-900">
                     Agent 5 Blinded Independent Feature Tests ({activeTask.test_bundle.total_feature_tests} tests)
                   </h3>
-                  <span className="text-xs font-mono text-emerald-300">
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-xs font-mono font-semibold text-emerald-700">
                     BLINDED_FROM_PATCH = {String(activeTask.test_bundle.blinded_from_reference_patch).toUpperCase()}
                   </span>
                 </div>
-                <div className="text-xs font-mono text-slate-400">
+                <div className="text-xs font-mono text-slate-500">
                   pass_to_pass regression suites: {activeTask.test_bundle.pass_to_pass_targets.join(', ')}
                 </div>
                 {Object.entries(activeTask.test_bundle.feature_test_files).map(([fname, code]) => (
-                  <pre key={fname} className="p-4 rounded-lg bg-[#070b12] border border-slate-800 text-xs font-mono text-slate-300 overflow-x-auto max-h-80">
+                  <pre
+                    key={fname}
+                    className="p-4 rounded-lg bg-[#F8FAFC] border border-slate-200 text-xs font-mono text-slate-800 overflow-x-auto max-h-80"
+                  >
                     {code}
                   </pre>
                 ))}
@@ -721,9 +787,9 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <Container className="w-4 h-4 text-sky-400" />
-                          <span className="font-mono text-sm font-semibold text-white">{t.spec.task_id}</span>
-                          <span className="text-sm text-slate-300">— {t.spec.title}</span>
+                          <Container className="w-4 h-4 text-[#0066CC]" />
+                          <span className="font-mono text-sm font-bold text-slate-900">{t.spec.task_id}</span>
+                          <span className="text-sm font-medium text-slate-700">— {t.spec.title}</span>
                         </div>
                         <div className="text-xs font-mono text-slate-500 mt-1">
                           Harbor {t.harbor_package.harbor_version} · base_commit={t.harbor_package.base_commit}
@@ -734,7 +800,7 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
                         <button
                           onClick={() => handleRevalidateTask(t.spec.task_id)}
                           disabled={busy !== null}
-                          className="btn-secondary py-1 px-2.5 text-xs"
+                          className="btn-secondary py-1.5 px-3 text-xs"
                         >
                           <RefreshCw className={`w-3 h-3 ${busy === `val_${t.spec.task_id}` ? 'animate-spin' : ''}`} />
                           Re-run Harbor
@@ -744,38 +810,54 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
 
                     {hv && (
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
-                        <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                          <div className="text-slate-400 uppercase">Validation A — NOP (Baseline)</div>
-                          <div className="text-lg font-bold text-white">
-                            Reward: <span className={hv.nop.reward === 0 ? 'text-emerald-400' : 'text-rose-400'}>{String(hv.nop.reward)}</span>
+                        <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+                          <div className="text-slate-500 uppercase text-[10px] font-sans font-semibold tracking-wider">
+                            Validation A — NOP (Baseline)
                           </div>
-                          <div className="text-slate-400">
-                            Feature: {hv.nop.feature_passed_count}P / {hv.nop.feature_failed_count}F · Reg: {hv.nop.regression_passed_count}P / {hv.nop.regression_failed_count}F
+                          <div className="text-lg font-bold text-slate-900 tabular-nums">
+                            Reward:{' '}
+                            <span className={hv.nop.reward === 0 ? 'text-emerald-700' : 'text-rose-700'}>
+                              {String(hv.nop.reward)}
+                            </span>
                           </div>
-                          <div className="text-slate-500">{(hv.nop.duration_ms / 1000).toFixed(1)}s</div>
+                          <div className="text-slate-600">
+                            Feature: {hv.nop.feature_passed_count}P / {hv.nop.feature_failed_count}F · Reg:{' '}
+                            {hv.nop.regression_passed_count}P / {hv.nop.regression_failed_count}F
+                          </div>
+                          <div className="text-slate-400">{(hv.nop.duration_ms / 1000).toFixed(1)}s</div>
                         </div>
 
-                        <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                          <div className="text-slate-400 uppercase">Validation B — Oracle (Ref Patch)</div>
-                          <div className="text-lg font-bold text-white">
-                            Reward: <span className={hv.oracle.reward === 1 ? 'text-emerald-400' : 'text-rose-400'}>{String(hv.oracle.reward)}</span>
+                        <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+                          <div className="text-slate-500 uppercase text-[10px] font-sans font-semibold tracking-wider">
+                            Validation B — Oracle (Ref Patch)
                           </div>
-                          <div className="text-slate-400">
-                            Feature: {hv.oracle.feature_passed_count}P / {hv.oracle.feature_failed_count}F · Reg: {hv.oracle.regression_passed_count}P / {hv.oracle.regression_failed_count}F
+                          <div className="text-lg font-bold text-slate-900 tabular-nums">
+                            Reward:{' '}
+                            <span className={hv.oracle.reward === 1 ? 'text-emerald-700' : 'text-rose-700'}>
+                              {String(hv.oracle.reward)}
+                            </span>
                           </div>
-                          <div className="text-slate-500">{(hv.oracle.duration_ms / 1000).toFixed(1)}s</div>
+                          <div className="text-slate-600">
+                            Feature: {hv.oracle.feature_passed_count}P / {hv.oracle.feature_failed_count}F · Reg:{' '}
+                            {hv.oracle.regression_passed_count}P / {hv.oracle.regression_failed_count}F
+                          </div>
+                          <div className="text-slate-400">{(hv.oracle.duration_ms / 1000).toFixed(1)}s</div>
                         </div>
 
-                        <div className="p-3.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                          <div className="text-slate-400 uppercase">Docker Mutation Test</div>
+                        <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
+                          <div className="text-slate-500 uppercase text-[10px] font-sans font-semibold tracking-wider">
+                            Docker Mutation Test
+                          </div>
                           <div className="text-lg font-bold">
                             {mut?.feature_tests_caught_mutation ? (
-                              <span className="text-emerald-400">FAULT CAUGHT</span>
+                              <span className="text-emerald-700">FAULT CAUGHT</span>
                             ) : (
-                              <span className="text-amber-400">{mut ? 'MISSED' : 'NOT RUN'}</span>
+                              <span className="text-amber-700">{mut ? 'MISSED' : 'NOT RUN'}</span>
                             )}
                           </div>
-                          <div className="text-slate-400 font-sans text-[11px]">{mut?.mutation_description || '—'}</div>
+                          <div className="text-slate-600 font-sans text-[11px] leading-snug">
+                            {mut?.mutation_description || '—'}
+                          </div>
                         </div>
                       </div>
                     )}
@@ -794,24 +876,24 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
             <div className="panel p-10 text-center text-sm text-slate-500">No final Track 1 submission generated yet.</div>
           ) : (
             <>
-              <div className="panel p-5 border-emerald-500/30 bg-emerald-950/15 flex flex-wrap items-center justify-between gap-4">
+              <div className="panel p-5 border-l-[4px] border-l-emerald-600 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h3 className="text-base font-semibold text-white flex items-center gap-2">
-                    <Award className="w-5 h-5 text-emerald-400" />
+                  <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+                    <Award className="w-5 h-5 text-emerald-600" />
                     Track 1 Final Submission Package — {run.repo_key} @ {run.base_commit.slice(0, 12)}
                   </h3>
-                  <p className="text-xs font-mono text-slate-400 mt-1">
+                  <p className="text-xs font-mono text-slate-500 mt-1">
                     Packages Dir: {run.packages_root} · Evidence Dir: {run.evidence_root}
                   </p>
                 </div>
-                <div className="flex items-center gap-2 font-mono text-sm">
+                <div className="flex items-center gap-2 font-mono text-xs font-semibold">
                   {run.all_five_passed ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                      <CheckCircle2 className="w-4 h-4" /> 5 / 5 HARBOR PACKAGES VERIFIED
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" /> 5 / 5 HARBOR PACKAGES VERIFIED
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                      <XCircle className="w-4 h-4" /> {run.passed_tasks_count} / 5 VERIFIED
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
+                      <XCircle className="w-4 h-4 text-amber-600" /> {run.passed_tasks_count} / 5 VERIFIED
                     </span>
                   )}
                 </div>
@@ -820,8 +902,8 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
               {/* Interactive Package File Inspector */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 <div className="lg:col-span-4 panel p-4 space-y-3">
-                  <div className="text-xs font-semibold uppercase text-slate-400 flex items-center gap-1.5">
-                    <FolderCheck className="w-4 h-4 text-indigo-400" />
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <FolderCheck className="w-4 h-4 text-[#0066CC]" />
                     Select Task Package
                   </div>
                   <div className="space-y-1.5">
@@ -831,31 +913,31 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
                         onClick={() => setSelectedTaskId(t.spec.task_id)}
                         className={`w-full text-left p-2.5 rounded-lg border text-xs transition-colors ${
                           selectedTaskId === t.spec.task_id
-                            ? 'bg-indigo-950/50 border-indigo-500/60 text-white'
-                            : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                            ? 'bg-blue-50 border-[#0066CC] text-slate-900'
+                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                         }`}
                       >
-                        <div className="flex justify-between font-mono">
-                          <span className="text-indigo-300">{t.spec.task_id}</span>
-                          <span className="text-emerald-400">{t.final_status}</span>
+                        <div className="flex justify-between font-mono font-semibold">
+                          <span className="text-[#0052A3]">{t.spec.task_id}</span>
+                          <span className="text-emerald-700">{t.final_status}</span>
                         </div>
-                        <div className="truncate mt-0.5">{t.spec.title}</div>
+                        <div className="truncate mt-0.5 text-slate-600">{t.spec.title}</div>
                       </button>
                     ))}
                   </div>
 
-                  <div className="text-xs font-semibold uppercase text-slate-400 pt-2 border-t border-slate-800">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 pt-3 border-t border-slate-200">
                     Harbor 0.25.x Package Files
                   </div>
-                  <div className="space-y-1 font-mono text-xs">
+                  <div className="space-y-0.5 font-mono text-xs">
                     {Object.keys(packageFiles).map((rel) => (
                       <button
                         key={rel}
                         onClick={() => setActivePkgFile(rel)}
-                        className={`w-full text-left px-2.5 py-1.5 rounded flex items-center gap-2 ${
+                        className={`w-full text-left px-2.5 py-1.5 rounded-md flex items-center gap-2 transition-colors ${
                           activePkgFile === rel
-                            ? 'bg-indigo-600/25 text-indigo-200'
-                            : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                            ? 'bg-blue-50 text-[#0052A3] font-semibold'
+                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                         }`}
                       >
                         <FileCode2 className="w-3.5 h-3.5 shrink-0" />
@@ -865,14 +947,14 @@ export const Track1FactoryView: React.FC<Props> = ({ screen, onNavigateScreen })
                   </div>
                 </div>
 
-                <div className="lg:col-span-8 panel p-4 space-y-2">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                    <span className="font-mono text-xs text-sky-300">
+                <div className="lg:col-span-8 panel p-4 space-y-2.5">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                    <span className="font-mono text-xs font-semibold text-[#0052A3]">
                       {selectedTaskId}/{activePkgFile}
                     </span>
                     <span className="font-mono text-[11px] text-slate-500">Harbor {harborVersion}</span>
                   </div>
-                  <pre className="p-3 rounded-lg bg-[#070b12] border border-slate-800 text-xs font-mono text-slate-300 overflow-auto max-h-[580px] whitespace-pre-wrap">
+                  <pre className="p-3.5 rounded-lg bg-[#F8FAFC] border border-slate-200 text-xs font-mono text-slate-800 overflow-auto max-h-[580px] whitespace-pre-wrap">
                     {packageFiles[activePkgFile] || 'Select a file to inspect.'}
                   </pre>
                 </div>

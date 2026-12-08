@@ -3,34 +3,47 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: light;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #0b101b;
+    background: #f1f5f9;
   }
   ::-webkit-scrollbar-thumb {
-    background: #1f2937;
+    background: #cbd5e1;
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #374151;
+    background: #94a3b8;
   }
 }
 
 .panel {
-  @apply bg-[#111827]/90 border border-slate-800/90 rounded-xl shadow-sm;
+  @apply bg-white border border-slate-200/90 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.04)];
+}
+
+.surface-subtle {
+  @apply bg-slate-50 border border-slate-200/80 rounded-lg;
+}
+
+.code-surface {
+  @apply bg-[#F8FAFC] border border-slate-200 rounded-lg text-slate-800;
 }
 
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors;
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#0066CC] hover:bg-[#0052A3] active:bg-[#00448A] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium shadow-[0_1px_2px_rgba(0,102,204,0.2)] transition-colors;
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-100 text-sm font-medium border border-slate-700 transition-colors;
+  @apply inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 active:bg-slate-100 disabled:opacity-50 text-slate-700 text-sm font-medium border border-slate-300/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors;
 }
 
 .input-field {
-  @apply w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500;
+  @apply w-full px-3 py-2 rounded-lg bg-white border border-slate-300/90 text-sm text-slate-900 placeholder-slate-400 shadow-[0_1px_2px_rgba(15,23,42,0.02)] focus:outline-none focus:ring-2 focus:ring-[#0066CC]/20 focus:border-[#0066CC] transition-colors;
 }

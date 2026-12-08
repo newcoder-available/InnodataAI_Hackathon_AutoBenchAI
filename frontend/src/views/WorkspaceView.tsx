@@ -76,19 +76,19 @@ export const WorkspaceView: React.FC<Props> = ({
       {mode === 'workspace' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <form onSubmit={handleRunFactory} className="panel p-5 space-y-4 lg:col-span-1">
-            <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Cpu className="w-4 h-4 text-indigo-400" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <Cpu className="w-4 h-4 text-[#0066CC]" />
               Configure Task Generation Run
             </div>
 
             {error && (
-              <div className="p-3 rounded-lg bg-rose-950/60 border border-rose-500/40 text-rose-200 text-xs">
+              <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs">
                 {error}
               </div>
             )}
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Target Repository</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Target Repository</label>
               <select
                 value={targetRepoId}
                 onChange={(e) => onSelectRepo(e.target.value)}
@@ -105,7 +105,7 @@ export const WorkspaceView: React.FC<Props> = ({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Tasks to Generate</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Tasks to Generate</label>
                 <select
                   value={numTasks}
                   onChange={(e) => setNumTasks(Number(e.target.value))}
@@ -119,7 +119,7 @@ export const WorkspaceView: React.FC<Props> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Complexity Preference</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Complexity Preference</label>
                 <select
                   value={complexity}
                   onChange={(e) => setComplexity(e.target.value as 'mixed' | 'low' | 'medium' | 'high')}
@@ -134,7 +134,7 @@ export const WorkspaceView: React.FC<Props> = ({
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Idempotency Key (optional)</label>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Idempotency Key (optional)</label>
               <input
                 value={idemKey}
                 onChange={(e) => setIdemKey(e.target.value)}
@@ -148,28 +148,28 @@ export const WorkspaceView: React.FC<Props> = ({
               {running ? 'Running 7-Agent Factory Pipeline...' : 'Generate & Independently Validate'}
             </button>
 
-            <div className="text-[11px] text-slate-400 space-y-1 pt-2 border-t border-slate-800">
-              <div className="font-semibold text-slate-300">Pipeline Stages Executed:</div>
+            <div className="text-[11px] text-slate-500 space-y-1 pt-3 border-t border-slate-200">
+              <div className="font-semibold text-slate-700">Pipeline Stages Executed:</div>
               <div>1. Agent 2 — Feature-level Task Synthesis</div>
               <div>2. Agent 6 — Semantic + Structural Diversity Gate</div>
               <div>3. Agent 3 — Isolated Reference Implementation Patch</div>
               <div>4. Agent 4 — Blinded Independent Test Suite</div>
-              <div>5. Agent 5 — Baseline, Feature, Regression & Mutation Tests</div>
+              <div>5. Agent 5 — Baseline, Feature, Regression &amp; Mutation Tests</div>
               <div>6. Quality Scorer + Agent 7 — Reproducible ZIP Package</div>
             </div>
           </form>
 
           <div className="panel p-5 lg:col-span-2 space-y-4">
-            <h3 className="text-sm font-semibold text-white">Latest Workflow Output</h3>
+            <h3 className="text-sm font-semibold text-slate-900">Latest Workflow Output</h3>
             {!lastResult ? (
               <div className="py-12 text-center text-sm text-slate-500">
                 Launch a workflow to generate, independently test, validate, and package coding challenges.
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-slate-950/70 border border-slate-800">
-                  <div className="font-mono text-xs text-slate-300">
-                    Workflow <span className="text-indigo-300">{lastResult.workflow.correlation_id}</span> ·{' '}
+                <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="font-mono text-xs text-slate-700">
+                    Workflow <span className="text-[#0052A3] font-semibold">{lastResult.workflow.correlation_id}</span> ·{' '}
                     {((lastResult.workflow.duration_ms || 0) / 1000).toFixed(1)}s
                   </div>
                   <StatusBadge value={lastResult.workflow.status} />
@@ -179,19 +179,19 @@ export const WorkspaceView: React.FC<Props> = ({
                     <div
                       key={t.id}
                       onClick={() => onSelectTask(t.id, 'validation')}
-                      className="p-3.5 rounded-lg bg-slate-950/60 hover:bg-slate-900 border border-slate-800 cursor-pointer flex items-center justify-between gap-3"
+                      className="p-3.5 rounded-lg bg-slate-50/70 hover:bg-slate-100/80 border border-slate-200 cursor-pointer flex items-center justify-between gap-3 transition-colors"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs text-indigo-300">{t.task_code}</span>
+                          <span className="font-mono text-xs font-semibold text-[#0052A3]">{t.task_code}</span>
                           <StatusBadge value={t.complexity} />
                           <span className="text-xs text-slate-500 font-mono">{t.category}</span>
                         </div>
-                        <div className="text-sm font-medium text-white mt-1 truncate">{t.title}</div>
+                        <div className="text-sm font-medium text-slate-900 mt-1 truncate">{t.title}</div>
                       </div>
                       <div className="text-right shrink-0 space-y-1">
                         <StatusBadge value={t.status} />
-                        <div className="text-xs font-mono text-slate-400">
+                        <div className="text-xs font-mono text-slate-500">
                           Score: {t.overall_quality_score ?? '—'}/100
                         </div>
                       </div>
@@ -204,12 +204,12 @@ export const WorkspaceView: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Agent Execution Monitor (shown in both workspace bottom and dedicated monitor tab) */}
+      {/* Agent Execution Monitor */}
       <div className="panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Bot className="w-4 h-4 text-indigo-400" />
-            Agent Execution Monitor & Correlation Audit Trail
+          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <Bot className="w-4 h-4 text-[#0066CC]" />
+            Agent Execution Monitor &amp; Correlation Audit Trail
           </div>
           <select
             value={activeWf?.id || ''}
@@ -227,38 +227,38 @@ export const WorkspaceView: React.FC<Props> = ({
 
         {activeWf ? (
           <>
-            <div className="overflow-x-auto rounded-lg border border-slate-800">
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950 text-slate-400 uppercase font-mono">
+                <thead className="bg-slate-50 text-slate-500 uppercase font-mono border-b border-slate-200">
                   <tr>
-                    <th className="px-3.5 py-2.5">Agent</th>
-                    <th className="px-3.5 py-2.5">Activity / Step</th>
-                    <th className="px-3.5 py-2.5">Status</th>
-                    <th className="px-3.5 py-2.5">Attempts</th>
-                    <th className="px-3.5 py-2.5">Duration</th>
-                    <th className="px-3.5 py-2.5">Output / Error Summary</th>
+                    <th className="px-3.5 py-2.5 font-semibold">Agent</th>
+                    <th className="px-3.5 py-2.5 font-semibold">Activity / Step</th>
+                    <th className="px-3.5 py-2.5 font-semibold">Status</th>
+                    <th className="px-3.5 py-2.5 font-semibold">Attempts</th>
+                    <th className="px-3.5 py-2.5 font-semibold">Duration</th>
+                    <th className="px-3.5 py-2.5 font-semibold">Output / Error Summary</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-slate-100">
                   {activeWf.agent_executions.map((ae) => (
-                    <tr key={ae.id} className="hover:bg-slate-900/50">
-                      <td className="px-3.5 py-2.5 font-mono text-indigo-300 font-medium">{ae.agent_name}</td>
-                      <td className="px-3.5 py-2.5 text-slate-300 font-mono">{ae.step_name}</td>
+                    <tr key={ae.id} className="hover:bg-slate-50/80">
+                      <td className="px-3.5 py-2.5 font-mono text-[#0052A3] font-semibold">{ae.agent_name}</td>
+                      <td className="px-3.5 py-2.5 text-slate-700 font-mono">{ae.step_name}</td>
                       <td className="px-3.5 py-2.5">
                         <StatusBadge value={ae.status} />
                       </td>
-                      <td className="px-3.5 py-2.5 font-mono text-slate-400">
+                      <td className="px-3.5 py-2.5 font-mono text-slate-600 tabular-nums">
                         {ae.attempt}/{ae.max_attempts}
                       </td>
-                      <td className="px-3.5 py-2.5 font-mono text-slate-300">
+                      <td className="px-3.5 py-2.5 font-mono text-slate-700 tabular-nums">
                         <span className="inline-flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-slate-500" />
+                          <Clock className="w-3 h-3 text-slate-400" />
                           {ae.duration_ms ?? 0}ms
                         </span>
                       </td>
-                      <td className="px-3.5 py-2.5 font-mono text-[11px] text-slate-400 max-w-md truncate">
+                      <td className="px-3.5 py-2.5 font-mono text-[11px] text-slate-500 max-w-md truncate">
                         {ae.error_message ? (
-                          <span className="text-rose-300">{ae.error_message}</span>
+                          <span className="text-rose-700 font-medium">{ae.error_message}</span>
                         ) : (
                           JSON.stringify(ae.output_summary)
                         )}
@@ -271,27 +271,27 @@ export const WorkspaceView: React.FC<Props> = ({
 
             {/* Workflow Events Stream */}
             <div className="space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-300">
-                <Terminal className="w-3.5 h-3.5 text-sky-400" />
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                <Terminal className="w-3.5 h-3.5 text-[#0066CC]" />
                 Audit Event Stream ({events.length} events · Correlation ID: {activeWf.correlation_id})
               </div>
-              <div className="max-h-56 overflow-y-auto rounded-lg bg-[#070b12] border border-slate-800 p-3 font-mono text-[11px] space-y-1.5">
+              <div className="max-h-56 overflow-y-auto rounded-lg bg-[#F8FAFC] border border-slate-200 p-3 font-mono text-[11px] space-y-1.5">
                 {events.map((ev) => (
                   <div key={ev.id} className="flex items-start gap-2.5">
-                    <span className="text-slate-600 shrink-0">{ev.created_at.slice(11, 19)}</span>
+                    <span className="text-slate-400 shrink-0 tabular-nums">{ev.created_at.slice(11, 19)}</span>
                     <span
-                      className={`shrink-0 ${
+                      className={`shrink-0 font-semibold ${
                         ev.severity === 'ERROR'
-                          ? 'text-rose-400'
+                          ? 'text-rose-700'
                           : ev.severity === 'WARNING'
-                            ? 'text-amber-400'
-                            : 'text-emerald-400'
+                            ? 'text-amber-700'
+                            : 'text-emerald-700'
                       }`}
                     >
                       [{ev.event_type}]
                     </span>
-                    <span className="text-indigo-300 shrink-0">{ev.actor}:</span>
-                    <span className="text-slate-300">{ev.message}</span>
+                    <span className="text-[#0052A3] font-medium shrink-0">{ev.actor}:</span>
+                    <span className="text-slate-700">{ev.message}</span>
                   </div>
                 ))}
               </div>

@@ -1,30 +1,34 @@
 import React from 'react';
 
 const STATUS_STYLES: Record<string, string> = {
-  APPROVED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  VALIDATION_PASSED: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
-  COMPLETED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  SUCCEEDED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  ANALYZED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  VALIDATED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  PARTIAL_SUCCESS: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  UNDER_REVIEW: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-  GENERATED: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-  RUNNING: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-  RETRYING: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  VALIDATION_FAILED: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-  REJECTED: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-  FAILED: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-  low: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-  medium: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  high: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30',
+  APPROVED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  PASS: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  VALIDATION_PASSED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  COMPLETED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  SUCCEEDED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  ANALYZED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  VALIDATED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  PARTIAL_SUCCESS: 'bg-amber-50 text-amber-800 border-amber-200',
+  UNDER_REVIEW: 'bg-sky-50 text-sky-700 border-sky-200',
+  GENERATED: 'bg-blue-50 text-[#0052A3] border-blue-200',
+  RUNNING: 'bg-blue-50 text-[#0052A3] border-blue-200',
+  RETRYING: 'bg-amber-50 text-amber-800 border-amber-200',
+  VALIDATION_FAILED: 'bg-rose-50 text-rose-700 border-rose-200',
+  REJECTED: 'bg-rose-50 text-rose-700 border-rose-200',
+  FAILED: 'bg-rose-50 text-rose-700 border-rose-200',
+  low: 'bg-sky-50 text-sky-700 border-sky-200',
+  medium: 'bg-amber-50 text-amber-800 border-amber-200',
+  high: 'bg-orange-50 text-orange-800 border-orange-200',
+  Python: 'bg-blue-50 text-[#0052A3] border-blue-200',
+  TypeScript: 'bg-sky-50 text-sky-700 border-sky-200',
+  'C++': 'bg-slate-100 text-slate-700 border-slate-300',
 };
 
 export const StatusBadge: React.FC<{ value: string; className?: string }> = ({ value, className = '' }) => {
-  const style = STATUS_STYLES[value] || 'bg-slate-800 text-slate-300 border-slate-700';
+  const style = STATUS_STYLES[value] || 'bg-slate-100 text-slate-700 border-slate-200';
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-medium border ${style} ${className}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium border ${style} ${className}`}
     >
       {value}
     </span>

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "C:\\Users\\Prashant Arya\\InnoData\\InnodataAI_Hackathon_AutoBenchAI\\harbor_tasks\\task_003"
+    },
+    "trial_name": "task_003__gNAysCn",
+    "trials_dir": "C:\\Users\\Prashant Arya\\InnoData\\InnodataAI_Hackathon_AutoBenchAI\\validation_evidence\\harbor_trials\\task_003\\oracle\\2026-12-05__22-51-37",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "61f58d37-c068-40d4-87ad-12b220340b8b"
+}

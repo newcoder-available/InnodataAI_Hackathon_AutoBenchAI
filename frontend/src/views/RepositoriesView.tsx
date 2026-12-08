@@ -127,14 +127,14 @@ export const RepositoriesView: React.FC<Props> = ({
   return (
     <div className="space-y-6">
       {error && (
-        <div className="p-3.5 rounded-lg bg-rose-950/60 border border-rose-500/40 text-rose-200 text-sm flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
+        <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
           <span>{error}</span>
         </div>
       )}
       {notice && (
-        <div className="p-3.5 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 text-sm flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
           <span>{notice}</span>
         </div>
       )}
@@ -143,13 +143,13 @@ export const RepositoriesView: React.FC<Props> = ({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* GitHub URL Form */}
           <form onSubmit={handleUrlSubmit} className="panel p-5 space-y-4">
-            <div className="flex items-center gap-2 text-white font-semibold text-sm">
-              <FolderGit2 className="w-4 h-4 text-indigo-400" />
+            <div className="flex items-center gap-2 text-slate-900 font-semibold text-sm">
+              <FolderGit2 className="w-4 h-4 text-[#0066CC]" />
               Onboard via GitHub URL
             </div>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs text-slate-400 mb-1">HTTPS Git Repository URL</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">HTTPS Git Repository URL</label>
                 <input
                   required
                   value={url}
@@ -160,7 +160,7 @@ export const RepositoriesView: React.FC<Props> = ({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Target Language</label>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Target Language</label>
                   <select value={targetLang} onChange={(e) => setTargetLang(e.target.value)} className="input-field">
                     <option value="python">Python</option>
                     <option value="typescript">TypeScript</option>
@@ -169,12 +169,12 @@ export const RepositoriesView: React.FC<Props> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Branch (optional)</label>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">Branch (optional)</label>
                   <input value={branch} onChange={(e) => setBranch(e.target.value)} placeholder="main" className="input-field" />
                 </div>
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Pin Commit SHA (optional)</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Pin Commit SHA (optional)</label>
                 <input value={commitSha} onChange={(e) => setCommitSha(e.target.value)} placeholder="40-char SHA" className="input-field font-mono" />
               </div>
             </div>
@@ -185,16 +185,16 @@ export const RepositoriesView: React.FC<Props> = ({
 
           {/* ZIP Upload Form */}
           <form onSubmit={handleArchiveSubmit} className="panel p-5 space-y-4">
-            <div className="flex items-center gap-2 text-white font-semibold text-sm">
-              <Upload className="w-4 h-4 text-sky-400" />
+            <div className="flex items-center gap-2 text-slate-900 font-semibold text-sm">
+              <Upload className="w-4 h-4 text-[#0066CC]" />
               Upload Repository Archive (.zip)
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 leading-relaxed">
               Protected against zip-slip path traversal, symlink escape, and zip bombs. Automatically pinned to an immutable baseline Git commit.
             </p>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Repository Name</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">Repository Name</label>
                 <input
                   value={archiveName}
                   onChange={(e) => setArchiveName(e.target.value)}
@@ -203,12 +203,12 @@ export const RepositoriesView: React.FC<Props> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">ZIP File (max 25 MB)</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">ZIP File (max 25 MB)</label>
                 <input
                   type="file"
                   accept=".zip"
                   onChange={(e) => setArchiveFile(e.target.files?.[0] || null)}
-                  className="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-slate-100 hover:file:bg-slate-700"
+                  className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border file:border-slate-300 file:bg-white file:text-slate-700 hover:file:bg-slate-50"
                 />
               </div>
             </div>
@@ -218,16 +218,16 @@ export const RepositoriesView: React.FC<Props> = ({
           </form>
 
           {/* 1-Click Demo Repo Card */}
-          <div className="panel p-5 flex flex-col justify-between bg-gradient-to-b from-indigo-950/40 to-[#111827] border-indigo-500/30">
+          <div className="panel p-5 flex flex-col justify-between border-t-[3px] border-t-[#0066CC]">
             <div className="space-y-2.5">
-              <div className="flex items-center gap-2 text-indigo-300 font-semibold text-sm">
+              <div className="flex items-center gap-2 text-[#0052A3] font-semibold text-sm">
                 <Sparkles className="w-4 h-4" />
                 Deterministic Demo Repository
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Onboard <span className="font-mono text-white">OrderFlow</span> — a realistic Python e-commerce inventory, pricing, and order fulfillment codebase with 6 existing pytest regression tests and a documented README discrepancy.
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Onboard <span className="font-mono font-semibold text-slate-900">OrderFlow</span> — a realistic Python e-commerce inventory, pricing, and order fulfillment codebase with 6 existing pytest regression tests and a documented README discrepancy.
               </p>
-              <ul className="text-xs text-slate-400 space-y-1 font-mono">
+              <ul className="text-xs text-slate-500 space-y-1 font-mono bg-slate-50 p-3 rounded-lg border border-slate-200/80">
                 <li>• orderflow/models.py</li>
                 <li>• orderflow/inventory.py</li>
                 <li>• orderflow/pricing.py</li>
@@ -244,24 +244,24 @@ export const RepositoriesView: React.FC<Props> = ({
 
       {/* Repository Explorer Table */}
       <div className="panel overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-white">Onboarded Repositories ({repos.length})</h3>
-          <span className="text-xs text-slate-400">Click a repository to inspect AST intelligence</span>
+        <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50/60 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-slate-900">Onboarded Repositories ({repos.length})</h3>
+          <span className="text-xs text-slate-500">Click a repository to inspect AST intelligence</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-950/70 text-slate-400 uppercase font-mono">
+            <thead className="bg-slate-50 text-slate-500 uppercase font-mono border-b border-slate-200">
               <tr>
-                <th className="px-4 py-3">Repository</th>
-                <th className="px-4 py-3">Branch / Commit</th>
-                <th className="px-4 py-3">Language / Framework</th>
-                <th className="px-4 py-3">Baseline Tests</th>
-                <th className="px-4 py-3">Coverage Est.</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-4 py-3 font-semibold">Repository</th>
+                <th className="px-4 py-3 font-semibold">Branch / Commit</th>
+                <th className="px-4 py-3 font-semibold">Language / Framework</th>
+                <th className="px-4 py-3 font-semibold">Baseline Tests</th>
+                <th className="px-4 py-3 font-semibold">Coverage Est.</th>
+                <th className="px-4 py-3 font-semibold">Status</th>
+                <th className="px-4 py-3 font-semibold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-slate-100">
               {repos.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
@@ -277,34 +277,34 @@ export const RepositoriesView: React.FC<Props> = ({
                       key={r.id}
                       onClick={() => onSelectRepo(r.id)}
                       className={`cursor-pointer transition-colors ${
-                        active ? 'bg-indigo-950/35' : 'hover:bg-slate-900/60'
+                        active ? 'bg-blue-50/60' : 'hover:bg-slate-50/80'
                       }`}
                     >
-                      <td className="px-4 py-3 font-medium text-white">
+                      <td className="px-4 py-3 font-medium text-slate-900">
                         <div>{r.name}</div>
                         <div className="text-[11px] font-mono text-slate-500">{r.source_type}</div>
                       </td>
-                      <td className="px-4 py-3 font-mono text-slate-300">
+                      <td className="px-4 py-3 font-mono text-slate-700">
                         <div className="flex items-center gap-1">
-                          <GitBranch className="w-3 h-3 text-slate-500" />
+                          <GitBranch className="w-3 h-3 text-slate-400" />
                           {snap?.branch || r.default_branch}
                         </div>
-                        <div className="text-[11px] text-indigo-300">{snap?.commit_sha.slice(0, 12) || '—'}</div>
+                        <div className="text-[11px] text-[#0052A3] font-medium">{snap?.commit_sha.slice(0, 12) || '—'}</div>
                       </td>
-                      <td className="px-4 py-3 text-slate-300">
+                      <td className="px-4 py-3 text-slate-700">
                         <div>{r.detected_language || r.target_language}</div>
                         <div className="text-[11px] text-slate-500">{r.detected_framework || '—'}</div>
                       </td>
                       <td className="px-4 py-3 font-mono">
                         {snap ? (
-                          <span className={snap.baseline_tests_passed ? 'text-emerald-300' : 'text-slate-300'}>
+                          <span className={snap.baseline_tests_passed ? 'text-emerald-700 font-semibold' : 'text-slate-600'}>
                             {snap.existing_test_count} tests ({snap.baseline_tests_passed ? 'PASS' : 'N/A'})
                           </span>
                         ) : (
                           '—'
                         )}
                       </td>
-                      <td className="px-4 py-3 font-mono text-slate-300">
+                      <td className="px-4 py-3 font-mono text-slate-700">
                         {snap?.test_coverage_estimate != null ? `${snap.test_coverage_estimate}%` : '—'}
                       </td>
                       <td className="px-4 py-3">
@@ -341,13 +341,13 @@ export const RepositoriesView: React.FC<Props> = ({
       {/* Repository Intelligence Deep Dive */}
       {selectedRepo && intel && (
         <div className="space-y-4">
-          <div className="panel p-5 space-y-3">
+          <div className="panel p-5 space-y-3 border-l-[3px] border-l-[#0066CC]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-semibold text-white">
+                <h3 className="text-base font-semibold text-slate-900">
                   Agent 1 Intelligence Report — {selectedRepo.name}
                 </h3>
-                <p className="text-xs font-mono text-slate-400">
+                <p className="text-xs font-mono text-slate-500">
                   Pinned Baseline SHA: {intel.baseline_commit_sha} · {intel.primary_language} / {intel.framework}
                 </p>
               </div>
@@ -355,21 +355,21 @@ export const RepositoriesView: React.FC<Props> = ({
                 Launch Task Factory →
               </button>
             </div>
-            <p className="text-sm text-slate-300 leading-relaxed">{intel.architecture_summary}</p>
+            <p className="text-sm text-slate-600 leading-relaxed">{intel.architecture_summary}</p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* AST Module Map */}
             <div className="panel p-5 space-y-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <Code2 className="w-4 h-4 text-indigo-400" />
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <Code2 className="w-4 h-4 text-[#0066CC]" />
                 AST Module Map ({intel.modules?.length || 0} Python modules)
               </div>
               <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
                 {(intel.modules || []).map((m) => (
-                  <div key={m.path} className="p-3 rounded-lg bg-slate-950/70 border border-slate-800/80">
+                  <div key={m.path} className="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
                     <div className="flex items-center justify-between text-xs font-mono">
-                      <span className="text-indigo-300">{m.path}</span>
+                      <span className="text-[#0052A3] font-semibold">{m.path}</span>
                       <span className="text-slate-500">
                         {m.loc} LOC {m.is_test ? '· TEST' : ''}
                       </span>
@@ -378,7 +378,7 @@ export const RepositoriesView: React.FC<Props> = ({
                       {m.symbols.slice(0, 10).map((s) => (
                         <span
                           key={s.name}
-                          className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-300"
+                          className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-mono text-slate-700"
                         >
                           {s.name}
                         </span>
@@ -392,37 +392,37 @@ export const RepositoriesView: React.FC<Props> = ({
             {/* README Verification & Task Opportunities */}
             <div className="space-y-4">
               <div className="panel p-5 space-y-3">
-                <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <AlertTriangle className="w-4 h-4 text-amber-400" />
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <AlertTriangle className="w-4 h-4 text-amber-600" />
                   README-vs-Code Verification
                 </div>
                 {intel.readme_verification?.discrepancies?.length > 0 ? (
-                  <ul className="space-y-1.5 text-xs text-amber-200 bg-amber-950/30 border border-amber-500/30 p-3 rounded-lg">
+                  <ul className="space-y-1.5 text-xs text-amber-900 bg-amber-50 border border-amber-200 p-3 rounded-lg">
                     {intel.readme_verification.discrepancies.map((d, i) => (
                       <li key={i}>• {d}</li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-xs text-emerald-300">All inspected README claims matched code symbols.</p>
+                  <p className="text-xs text-emerald-700 font-medium">All inspected README claims matched code symbols.</p>
                 )}
                 {intel.readme_verification?.verified_against_code?.length > 0 && (
-                  <div className="text-xs text-slate-400 space-y-1">
-                    <div className="font-semibold text-slate-300">Verified Capabilities:</div>
+                  <div className="text-xs text-slate-600 space-y-1">
+                    <div className="font-semibold text-slate-800">Verified Capabilities:</div>
                     {intel.readme_verification.verified_against_code.slice(0, 4).map((v, i) => (
-                      <div key={i} className="text-emerald-300/90">✓ {v}</div>
+                      <div key={i} className="text-emerald-700">✓ {v}</div>
                     ))}
                   </div>
                 )}
               </div>
 
               <div className="panel p-5 space-y-2.5">
-                <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                  <Package className="w-4 h-4 text-sky-400" />
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <Package className="w-4 h-4 text-[#0066CC]" />
                   Discovered Task Opportunities
                 </div>
-                <ul className="space-y-1.5 text-xs text-slate-300">
+                <ul className="space-y-1.5 text-xs text-slate-700">
                   {(intel.task_opportunities || []).map((opp, i) => (
-                    <li key={i} className="p-2 rounded bg-slate-950/60 border border-slate-800/70">
+                    <li key={i} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80">
                       {opp}
                     </li>
                   ))}
