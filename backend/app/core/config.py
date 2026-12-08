@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from functools import lru_cache
+import os
 from pathlib import Path
 from typing import Dict, List, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -101,13 +102,36 @@ class Settings(BaseSettings):
         populate_by_name=True,
     )
 
+    @model_validator(mode="after")
+    def _configure_vercel_runtime_defaults(self) -> "Settings":
+        """Use writable /tmp storage on Vercel serverless when paths are not explicitly overridden."""
+        if os.environ.get("VERCEL"):
+            if "DATA_DIR" not in os.environ and self.data_dir == "./data":
+                self.data_dir = "/tmp/autobench"
+            if "WORKSPACES_DIR" not in os.environ and self.workspaces_dir == "./data/workspaces":
+                self.workspaces_dir = "/tmp/autobench/workspaces"
+            if "ARTIFACTS_DIR" not in os.environ and self.artifacts_dir == "./data/artifacts":
+                self.artifacts_dir = "/tmp/autobench/artifacts"
+            if "DATABASE_URL" not in os.environ and self.database_url == "sqlite:///./data/autobench.db":
+                self.database_url = "sqlite:////tmp/autobench/autobench.db"
+            if "EXECUTION_BACKEND" not in os.environ and self.execution_backend == "docker":
+                self.execution_backend = "local_dev_subprocess"
+        return self
+
     @property
     def effective_gemini_api_key(self) -> str:
         return (self.gemini_api_key or self.google_api_key or "").strip()
 
     @property
     def cors_origins(self) -> List[str]:
-        return [o.strip() for o in self.cors_origins_raw.split(",") if o.strip()]
+        origins = [o.strip() for o in self.cors_origins_raw.split(",") if o.strip()]
+        for env_key in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+            host = os.environ.get(env_key, "").strip()
+            if host:
+                origin = host if host.startswith(("http://", "https://")) else f"https://{host}"
+                if origin not in origins:
+                    origins.append(origin)
+        return origins
 
     @property
     def data_path(self) -> Path:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -22,6 +23,22 @@ router = APIRouter(prefix="/track1", tags=["track1-factory"])
 REPO_ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_PACKAGES_DIR = REPO_ROOT / "harbor_tasks"
 DEFAULT_EVIDENCE_DIR = REPO_ROOT / "validation_evidence"
+
+
+def _writable_dir(default_dir: Path, tmp_subdir: str) -> Path:
+    if os.environ.get("VERCEL"):
+        target = Path("/tmp/autobench") / tmp_subdir
+        target.mkdir(parents=True, exist_ok=True)
+        return target
+    return default_dir
+
+
+def _readable_dir(default_dir: Path, tmp_subdir: str) -> Path:
+    if os.environ.get("VERCEL"):
+        tmp_dir = Path("/tmp/autobench") / tmp_subdir
+        if tmp_dir.exists() and any(tmp_dir.iterdir()):
+            return tmp_dir
+    return default_dir
 
 
 class BaselineValidateRequest(BaseModel):
@@ -89,7 +106,7 @@ def validate_baseline(
         repo_key=payload.repo_key,
         ref=payload.base_ref,
         use_docker=payload.use_docker,
-        save_logs_dir=DEFAULT_EVIDENCE_DIR / "baseline",
+        save_logs_dir=_writable_dir(DEFAULT_EVIDENCE_DIR, "validation_evidence") / "baseline",
     )
     return report.model_dump()
 
@@ -103,8 +120,8 @@ def execute_track1_run(
     run = orch.run_factory(
         repo_key=payload.repo_key,
         base_ref=payload.base_ref,
-        packages_root=DEFAULT_PACKAGES_DIR,
-        evidence_root=DEFAULT_EVIDENCE_DIR,
+        packages_root=_writable_dir(DEFAULT_PACKAGES_DIR, "harbor_tasks"),
+        evidence_root=_writable_dir(DEFAULT_EVIDENCE_DIR, "validation_evidence"),
         run_harbor_validation=payload.run_harbor_validation,
         run_mutation_tests=payload.run_mutation_tests,
     )
@@ -113,11 +130,12 @@ def execute_track1_run(
 
 @router.get("/runs/latest")
 def get_latest_track1_run() -> Dict[str, Any]:
-    record_path = DEFAULT_EVIDENCE_DIR / "run_record.json"
+    evidence_dir = _readable_dir(DEFAULT_EVIDENCE_DIR, "validation_evidence")
+    record_path = evidence_dir / "run_record.json"
     if not record_path.exists():
         return {"has_run": False, "run": None, "comparison_markdown": ""}
     data = json.loads(record_path.read_text(encoding="utf-8"))
-    comp_path = DEFAULT_EVIDENCE_DIR / "comparison_report.md"
+    comp_path = evidence_dir / "comparison_report.md"
     comp_md = comp_path.read_text(encoding="utf-8") if comp_path.exists() else ""
     return {
         "has_run": True,
@@ -130,7 +148,7 @@ def get_latest_track1_run() -> Dict[str, Any]:
 def revalidate_harbor_task(task_id: str) -> Dict[str, Any]:
     if not task_id.startswith("task_") or "/" in task_id or ".." in task_id:
         raise SecurityViolationError(f"Invalid task_id '{task_id}'.")
-    task_dir = (DEFAULT_PACKAGES_DIR / task_id).resolve()
+    task_dir = (_readable_dir(DEFAULT_PACKAGES_DIR, "harbor_tasks") / task_id).resolve()
     if not task_dir.exists():
         raise NotFoundError(f"Harbor task directory '{task_id}' not found.")
 
@@ -138,7 +156,7 @@ def revalidate_harbor_task(task_id: str) -> Dict[str, Any]:
     summary = validator.validate_task_package(
         task_id=task_id,
         task_dir=task_dir,
-        evidence_dir=DEFAULT_EVIDENCE_DIR / "harbor_trials",
+        evidence_dir=_writable_dir(DEFAULT_EVIDENCE_DIR, "validation_evidence") / "harbor_trials",
     )
     return summary.model_dump()
 
@@ -147,7 +165,7 @@ def revalidate_harbor_task(task_id: str) -> Dict[str, Any]:
 def inspect_harbor_task_files(task_id: str) -> Dict[str, Any]:
     if not task_id.startswith("task_") or "/" in task_id or ".." in task_id:
         raise SecurityViolationError(f"Invalid task_id '{task_id}'.")
-    task_dir = (DEFAULT_PACKAGES_DIR / task_id).resolve()
+    task_dir = (_readable_dir(DEFAULT_PACKAGES_DIR, "harbor_tasks") / task_id).resolve()
     if not task_dir.exists():
         raise NotFoundError(f"Harbor task directory '{task_id}' not found.")
 
